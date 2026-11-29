@@ -55,7 +55,7 @@
     "@hono/swagger-ui": "0.6.2",
     "@hono/zod-openapi": "1.6.3",
     "@kjanat/fmt": "latest",
-    "@sentry/cloudflare": "11.18.0",
+    "@sentry/cloudflare": "11.19.0",
     "hono": "4.13.22",
     "micro509": "0.19.0",
     "openpgp": "6.3.3",
