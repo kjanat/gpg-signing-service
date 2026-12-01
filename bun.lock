@@ -10,7 +10,7 @@
         "@kjanat/fmt": "latest",
         "@sentry/cloudflare": "11.20.0",
         "hono": "4.13.23",
-        "micro509": "0.19.0",
+        "micro509": "0.19.2",
         "openpgp": "6.3.3",
         "zod": "4.6.7",
       },
@@ -724,7 +724,7 @@
 
     "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
 
-    "micro509": ["micro509@0.19.0", "", {}, "sha512-HF7MKHu8/4tBQzsUqLsqn6PnUZTJnlmHub1T4NuJaf/lQ4zKD14aYcpPGISkC8RSi/X2LSKaQpiHVqFV8g38uQ=="],
+    "micro509": ["micro509@0.19.2", "", {}, "sha512-otbVSGnL2epHQOrn+ezT3eZlvpg8Z7ic65VkUXn09YJfddi8hDDdv1NA5lbmkOSwvnujuXSXKOkzP9IMnLsuIg=="],
 
     "mime-db": ["mime-db@1.52.0", "", {}, "sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg=="],
 
