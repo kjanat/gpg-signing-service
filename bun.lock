@@ -43,7 +43,7 @@
   ],
   "overrides": {
     "eslint": {
-      "cross-spawn": ">=7.1.0 <8",
+      "cross-spawn": ">=7.1.0 <9",
     },
   },
   "packages": {
