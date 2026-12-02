@@ -51,6 +51,11 @@
     "typecheck": "run @typescript/native --noEmit",
     "typegen": "wrangler types >/dev/null"
   },
+  "overrides": {
+    "eslint": {
+      "cross-spawn": ">=7.1.0 <8"
+    }
+  },
   "dependencies": {
     "@hono/swagger-ui": "0.6.2",
     "@hono/zod-openapi": "1.6.3",
