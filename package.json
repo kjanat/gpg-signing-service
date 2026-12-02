@@ -81,6 +81,11 @@
     "wrangler": "4.169.0",
     "yaml": "2.9.1"
   },
+  "overrides": {
+    "eslint": {
+      "cross-spawn": ">=7.1.0 <8"
+    }
+  },
   "packageManager": "bun@1.4.5",
   "trustedDependencies": ["@kprint/kprint", "esbuild", "workerd"]
 }
