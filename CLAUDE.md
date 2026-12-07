@@ -110,7 +110,12 @@ task c:tc      # Go client tests with coverage
 
 Read the full output. Don't filter/grep it to save tokens.
 
-### Implementation runs in CI
+### Local development and pull request reviews
+
+Edit workflow files directly in `.github/workflows/` during local development.
+Review these changes in place, including dependency updates.
+
+### CI handoff for the `edit` job in `claude.yml`
 
 In `claude.yml`, edit and answer only. Leave requested changes in the checkout,
 including new files, and write the response to `$CLAUDE_RESPONSE_FILE`. Do not
@@ -118,9 +123,9 @@ commit, push, create/edit PRs, post comments, rename branches, or change Git
 configuration. The workflow preserves your work, verifies it on a clean runner,
 and service-signs and publishes the accepted result in a separate trusted job.
 
-Never edit `.github/workflows/`. For a workflow change, write
-`.github/workflows-pending/<name>.patch` with `git diff` output against
-`.github/workflows/<name>.yml`. Never put a full workflow copy there.
+Only the `edit` job in `claude.yml` must leave `.github/workflows/` untouched.
+When that job needs a workflow change, it writes the `git diff` against
+`.github/workflows/<name>.yml` to `.github/workflows-pending/<name>.patch`.
 
 Follow the trusted input's existing work branch. For an issue, the harness
 selects `issue-<number>-<slug>`; for a PR, it selects that PR's head. Questions
