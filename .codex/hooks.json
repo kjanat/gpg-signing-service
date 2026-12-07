@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/home/kjanat/projects/gpg-signing-service/.codex/hooks/session-start.sh'"
+            "command": "bash \"$(git rev-parse --show-toplevel)/.codex/hooks/session-start.sh\""
           }
         ]
       }

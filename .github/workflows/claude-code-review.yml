@@ -24,7 +24,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"
           PR_HEAD_REPO: "${{ github.event.pull_request.head.repo.full_name }}"
         run: bash .github/scripts/claude-review-gate.sh
-      - { uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 } # v5.5.0
+      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca } # v5.6.0
       - { uses: $/.github/actions/setup-bun, id: bun }
       - { run: runner install }
       # Dogfood: fixes Claude pushes to PR branches get signed by our own service
