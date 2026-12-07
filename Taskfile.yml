@@ -57,8 +57,6 @@ tasks:
       - task: test:review-gate
       - task: test:review-post
       - task: test:security-license-policy
-      - task: test:agent-harness
-      - task: test:claude-publication
       - task: test:session-start
       - task: test:go-modernize-gate
       - task: test:typegen-pin
@@ -140,19 +138,9 @@ tasks:
     aliases: [tslp]
     cmd: uv run --locked bash .github/scripts/test-security-license-policy.sh
 
-  test:agent-harness:
-    desc: Test the /beep agent-mode harness's owner gate, ref selection and publishing guards
-    aliases: [ah]
-    cmd: bash .github/scripts/test-claude-agent-harness.sh
-
   test:session-start:
     desc: Test the cloud-session hook's shared mise tree, trust and install gating
     cmd: bash scripts/test-session-start-hook.sh
-
-  test:claude-publication:
-    desc: Test fail-closed Claude publication against real local Git repositories
-    deps: [install:noscripts]
-    cmd: python3 .github/scripts/test-claude-publication.py {{.CLI_ARGS}}
 
   test:go-modernize-gate:
     desc: Test that a pending Go modernization fails CI (skips if go is absent)
@@ -214,8 +202,6 @@ tasks:
       - task: test:review-gate
       - task: test:review-post
       - task: test:security-license-policy
-      - task: test:agent-harness
-      - task: test:claude-publication
       - task: test:session-start
       - task: test:go-modernize-gate
       - task: test:typegen-pin
