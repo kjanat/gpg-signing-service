@@ -62,7 +62,7 @@ jobs:
       - name: Run Claude Code Review
         id: claude-review
         if: env.HAS_CLAUDE_TOKEN == 'true'
-        uses: anthropics/claude-code-action/base-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
+        uses: anthropics/claude-code-action/base-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         env:
           NODE_VERSION: 26.x
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
