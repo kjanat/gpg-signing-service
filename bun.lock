@@ -6,7 +6,7 @@
       "name": "gpg-signing-service",
       "dependencies": {
         "@hono/swagger-ui": "0.6.3",
-        "@hono/zod-openapi": "1.6.3",
+        "@hono/zod-openapi": "1.6.4",
         "@kjanat/fmt": "latest",
         "@sentry/cloudflare": "11.23.0",
         "hono": "4.13.23",
@@ -193,7 +193,7 @@
 
     "@hono/swagger-ui": ["@hono/swagger-ui@0.6.3", "", { "peerDependencies": { "hono": ">=4.0.0" } }, "sha512-shRXUV9E71kIdjF8+1xK/ocPrHNngy+mLA7ZlKmZ0wJxPeA2Lv60z1iIlV8fjJgz4qVtZty/Dzh5DolhmG//JA=="],
 
-    "@hono/zod-openapi": ["@hono/zod-openapi@1.6.3", "", { "dependencies": { "@asteasolutions/zod-to-openapi": "^9.1.0", "@hono/zod-validator": "^0.9.1", "openapi3-ts": "^4.5.0" }, "peerDependencies": { "hono": ">=4.10.0", "zod": "^4.0.0" } }, "sha512-VYR82Y60plu8g3pN60OUXMVKpmxh3R04Qs++3DY9vtwZ9/sA/BRY0PcRIR+Z37/3itWtM7pYwT9bKiH9JhqV6Q=="],
+    "@hono/zod-openapi": ["@hono/zod-openapi@1.6.4", "", { "dependencies": { "@asteasolutions/zod-to-openapi": "^9.1.0", "@hono/zod-validator": "^0.9.1", "openapi3-ts": "^4.5.0" }, "peerDependencies": { "hono": ">=4.10.0", "zod": "^4.0.0" } }, "sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw=="],
 
     "@hono/zod-validator": ["@hono/zod-validator@0.9.1", "", { "peerDependencies": { "hono": ">=4.11.2", "zod": "^3.25.0 || ^4.0.0" } }, "sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw=="],
 
