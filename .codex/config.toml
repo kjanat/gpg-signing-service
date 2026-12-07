@@ -1,5 +1,5 @@
 [mcp_servers.cloudflare]
-url = "https://mcp.cloudflare.com/mcp"
+url                  = "https://mcp.cloudflare.com/mcp"
 bearer_token_env_var = "CLOUDFLARE_API_TOKEN"
 
 [mcp_servers.cloudflare-docs]
