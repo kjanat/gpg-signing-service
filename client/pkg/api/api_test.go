@@ -28,7 +28,7 @@ func (s *stubDoer) Do(req *http.Request) (*http.Response, error) {
 	return s.resp, s.err
 }
 
-func newResp(status int, body string, contentType string) *http.Response {
+func newResp(status int, body, contentType string) *http.Response {
 	if contentType == "" {
 		contentType = "application/json"
 	}

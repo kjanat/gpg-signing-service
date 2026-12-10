@@ -516,7 +516,6 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 
 // The interface specification for the client above.
 type ClientInterface interface {
-
 	// GetAdminAudit Get audit logs
 	//
 	// Retrieve audit logs with filtering.
@@ -1067,7 +1066,6 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 		var rawQueryFragments []string
 
 		if params.Limit != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1075,11 +1073,9 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if params.Offset != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1087,11 +1083,9 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if params.Action != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "action", *params.Action, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1099,11 +1093,9 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if params.Subject != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "subject", *params.Subject, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1111,11 +1103,9 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if params.StartDate != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startDate", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
 				return nil, err
 			} else {
@@ -1123,11 +1113,9 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if params.EndDate != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endDate", *params.EndDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
 				return nil, err
 			} else {
@@ -1135,7 +1123,6 @@ func NewGetAdminAuditRequest(server string, params *GetAdminAuditParams) (*http.
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if encoded := queryValues.Encode(); encoded != "" {
@@ -1191,7 +1178,7 @@ func NewPostAdminKeysRequest(server string, body PostAdminKeysJSONRequestBody) (
 }
 
 // NewPostAdminKeysRequestWithBody constructs an http.Request for the PostAdminKeys method, with any body, and a specified content type
-func NewPostAdminKeysRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostAdminKeysRequestWithBody(server, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -1231,7 +1218,7 @@ func NewPostAdminKeysX509Request(server string, body PostAdminKeysX509JSONReques
 }
 
 // NewPostAdminKeysX509RequestWithBody constructs an http.Request for the PostAdminKeysX509 method, with any body, and a specified content type
-func NewPostAdminKeysX509RequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostAdminKeysX509RequestWithBody(server, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -1260,7 +1247,7 @@ func NewPostAdminKeysX509RequestWithBody(server string, contentType string, body
 }
 
 // NewDeleteAdminKeysKeyIdRequest constructs an http.Request for the DeleteAdminKeysKeyId method
-func NewDeleteAdminKeysKeyIdRequest(server string, keyId string) (*http.Request, error) {
+func NewDeleteAdminKeysKeyIdRequest(server, keyId string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -1294,7 +1281,7 @@ func NewDeleteAdminKeysKeyIdRequest(server string, keyId string) (*http.Request,
 }
 
 // NewGetAdminKeysKeyIdPublicRequest constructs an http.Request for the GetAdminKeysKeyIdPublic method
-func NewGetAdminKeysKeyIdPublicRequest(server string, keyId string) (*http.Request, error) {
+func NewGetAdminKeysKeyIdPublicRequest(server, keyId string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -1366,7 +1353,7 @@ func NewPostAdminSubjectsRequest(server string, body PostAdminSubjectsJSONReques
 }
 
 // NewPostAdminSubjectsRequestWithBody constructs an http.Request for the PostAdminSubjects method, with any body, and a specified content type
-func NewPostAdminSubjectsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostAdminSubjectsRequestWithBody(server, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -1467,7 +1454,7 @@ func NewPostAdminTokensRequest(server string, body PostAdminTokensJSONRequestBod
 }
 
 // NewPostAdminTokensRequestWithBody constructs an http.Request for the PostAdminTokens method, with any body, and a specified content type
-func NewPostAdminTokensRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewPostAdminTokensRequestWithBody(server, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -1585,7 +1572,6 @@ func NewGetPublicKeyRequest(server string, params *GetPublicKeyParams) (*http.Re
 		var rawQueryFragments []string
 
 		if params.KeyId != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyId", *params.KeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1593,7 +1579,6 @@ func NewGetPublicKeyRequest(server string, params *GetPublicKeyParams) (*http.Re
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if encoded := queryValues.Encode(); encoded != "" {
@@ -1650,7 +1635,6 @@ func NewPostSignRequestWithBody(server string, params *PostSignParams, contentTy
 		var rawQueryFragments []string
 
 		if params.KeyId != nil {
-
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyId", *params.KeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
@@ -1658,7 +1642,6 @@ func NewPostSignRequestWithBody(server string, params *PostSignParams, contentTy
 					rawQueryFragments = append(rawQueryFragments, qp)
 				}
 			}
-
 		}
 
 		if encoded := queryValues.Encode(); encoded != "" {
@@ -1675,7 +1658,6 @@ func NewPostSignRequestWithBody(server string, params *PostSignParams, contentTy
 	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
-
 		if params.XRequestID != nil {
 			var headerParam0 string
 
@@ -1686,7 +1668,6 @@ func NewPostSignRequestWithBody(server string, params *PostSignParams, contentTy
 
 			req.Header.Set("X-Request-ID", headerParam0)
 		}
-
 	}
 
 	return req, nil
@@ -1735,7 +1716,6 @@ func WithBaseURL(baseURL string) ClientOption {
 
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
-
 	// GetAdminAuditWithResponse Get audit logs
 	//
 	// Retrieve audit logs with filtering.
@@ -4421,13 +4401,13 @@ func GetSpec() (swagger *openapi3.T, err error) {
 	var specData []byte
 	specData, err = rawSpec()
 	if err != nil {
-		return
+		return swagger, err
 	}
 	swagger, err = loader.LoadFromData(specData)
 	if err != nil {
-		return
+		return swagger, err
 	}
-	return
+	return swagger, err
 }
 
 // GetSpecJSON returns the raw JSON bytes of the embedded OpenAPI
