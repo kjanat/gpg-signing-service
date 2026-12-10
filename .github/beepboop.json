@@ -11,10 +11,10 @@
         "version": "manual"
       },
       "packages": [],
-      "versioning": "workspace",
-      "required": [],
+      "versionScope": "one-for-stream",
+      "mustPublish": [],
       "promote": {
-        "approval": "required",
+        "publishWhen": "approved-in-beepboop",
         "workflow": {
           "file": "publish.yml",
           "ref": "master",

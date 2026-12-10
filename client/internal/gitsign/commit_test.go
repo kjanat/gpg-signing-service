@@ -743,7 +743,8 @@ func TestUnsignedObjectNeedsThePinnedFork(t *testing.T) {
 			name: "mergetag before the author",
 			header: slices.Concat(
 				[]string{"tree " + treeSHA, "parent " + parentOne, "parent " + parentTwo},
-				mergeTagHeaderLines(parentTwo, "v1"), []string{testAuthor, committer}),
+				mergeTagHeaderLines(parentTwo, "v1"), []string{testAuthor, committer},
+			),
 			keeps:    []string{testAuthor, committer},
 			rewrites: emptyIdent,
 		},

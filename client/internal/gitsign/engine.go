@@ -315,5 +315,6 @@ func (s *session) lastSigned(ctx context.Context, head string) (string, error) {
 			"branch, so origin/%s is its own remote tip rather than a fork point. Nothing this key signed was "+
 			"found in %s, which is expected on a branch that has never been signed with it, and this ends the run "+
 			"before any request is made",
-		scope, s.opts.DefaultBranch, s.opts.DefaultBranch, scope)
+		scope, s.opts.DefaultBranch, s.opts.DefaultBranch, scope,
+	)
 }

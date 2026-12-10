@@ -199,7 +199,7 @@ func (c *Client) PublicKey(ctx context.Context, keyID string) (string, error) {
 
 // Sign signs commit data and returns the signature.
 // Pass an empty string for keyID to use the default key.
-func (c *Client) Sign(ctx context.Context, commitData string, keyID string) (*SignResult, error) {
+func (c *Client) Sign(ctx context.Context, commitData, keyID string) (*SignResult, error) {
 	if err := validateSignInput(commitData); err != nil {
 		return nil, err
 	}
@@ -228,7 +228,7 @@ func (c *Client) Sign(ctx context.Context, commitData string, keyID string) (*Si
 }
 
 // UploadKey uploads a new signing key (admin operation).
-func (c *Client) UploadKey(ctx context.Context, keyID string, armoredPrivateKey string) (*KeyInfo, error) {
+func (c *Client) UploadKey(ctx context.Context, keyID, armoredPrivateKey string) (*KeyInfo, error) {
 	if keyID == "" {
 		return nil, &ValidationError{
 			Code:    ErrCodeInvalidRequest,

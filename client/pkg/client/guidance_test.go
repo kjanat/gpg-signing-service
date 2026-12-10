@@ -268,7 +268,8 @@ func TestValidationErrorKeepsTheRequestID(t *testing.T) {
 	const requestID = "3f8b0c4e-1d2a-4f6b-9c8d-0e1f2a3b4c5d"
 	body := fmt.Sprintf(
 		`{"error":"Invalid key ID format: nope","code":"INVALID_REQUEST","requestId":%q,`+
-			`"docs":"https://sign.test/e/INVALID_REQUEST"}`, requestID)
+			`"docs":"https://sign.test/e/INVALID_REQUEST"}`, requestID,
+	)
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
