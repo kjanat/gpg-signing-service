@@ -9,7 +9,7 @@ bun            = "latest"
 cargo-binstall = "latest"
 gitleaks       = { prefix = "8" }
 go             = "1.27.5"
-golangci-lint  = "2.15.0"
+golangci-lint  = "2.16.0"
 lefthook       = "latest"
 node           = "26"
 runner-run     = "latest"
