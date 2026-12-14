@@ -50,14 +50,12 @@ runs:
     - uses: ./
 
     - id: configure
-      shell: bash
+      shell: bash -Eeuo pipefail {0}
       env:
         CLAUDE_SETTINGS: "${{ inputs.claude-settings }}"
         SERVICE_URL: "${{ inputs.service-url }}"
         DISABLE_SIGNING: "${{ inputs.disable-signing }}"
       run: |
-        set -Eeuo pipefail
-
         readonly github_workspace="${GITHUB_WORKSPACE-}"
         readonly github_env="${GITHUB_ENV-}"
         readonly github_output="${GITHUB_OUTPUT-}"

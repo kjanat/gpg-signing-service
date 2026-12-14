@@ -52,28 +52,27 @@ jobs:
     timeout-minutes: 180
     permissions: { contents: read, issues: read, pull-requests: read, actions: read }
     outputs:
-      prepared: ${{ steps.input.outcome == 'success' && 'true' || 'false' }}
-      claude-outcome: ${{ steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success' && 'success' || 'failure' }}
+      prepared: ${{ case(steps.input.outcome == 'success', 'true', 'false') }}
+      claude-outcome: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success', 'success', 'failure') }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.workflow_sha }}", fetch-depth: 0, persist-credentials: false }
       - name: Preserve trusted harness code before selecting the work branch
         run: |
-          cp .github/scripts/claude-publication.py "$RUNNER_TEMP/claude-publication.py"
-          cp .github/scripts/claude-agent-harness.sh "$RUNNER_TEMP/claude-agent-harness.sh"
+          cp .github/scripts/claude-publication.py "${RUNNER_TEMP}/claude-publication.py"
+          cp .github/scripts/claude-agent-harness.sh "${RUNNER_TEMP}/claude-agent-harness.sh"
       # These jobs run model/candidate code on the default branch's cache scope.
       # Never restore or save mutable tool installations across that boundary.
-      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca, with: { cache: false } }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - { uses: kjanat/mise-action@v6, with: { cache: false } }
+      - uses: actions/setup-node@v7
         with: { node-version: "26", package-manager-cache: false }
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: oven-sh/setup-bun@0v2
         id: bun
         with: { no-cache: true }
       - name: Normalize and authorize the request
         id: harness
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash "$RUNNER_TEMP/claude-agent-harness.sh"
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash "${RUNNER_TEMP}/claude-agent-harness.sh"
       - name: Record trusted input
         id: prepare
         env:
@@ -85,12 +84,13 @@ jobs:
           CLAUDE_CONTEXT_FILE: ${{ steps.harness.outputs.context-file }}
           CLAUDE_PUBLICATION_MODE: ${{ vars.CLAUDE_PUBLICATION_MODE || 'pull-request' }}
           CLAUDE_NO_PR_REASON: ${{ vars.CLAUDE_NO_PR_REASON }}
-        run: python3 "$RUNNER_TEMP/claude-publication.py" prepare "$RUNNER_TEMP/claude-input"
+        run: python3 "${RUNNER_TEMP}/claude-publication.py"
+          prepare "${RUNNER_TEMP}/claude-input"
       # Uploaded before the model starts. Candidate files cannot change routing,
       # the expected old branch SHA, or the maintainer's publication policy.
       - name: Preserve trusted input
         id: input
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: claude-input
           path: ${{ runner.temp }}/claude-input
@@ -100,7 +100,7 @@ jobs:
         id: claude
         continue-on-error: true
         timeout-minutes: 150
-        uses: anthropics/claude-code-action/base-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        uses: anthropics/claude-code-action/base-action@v1
         env:
           # Read-only credentials. No signing OIDC or publication token reaches
           # the model; the base action never provisions a GitHub App token.
@@ -141,12 +141,14 @@ jobs:
       - name: Export candidate and bounded recovery evidence
         if: always() && steps.input.outcome == 'success'
         env:
-          CLAUDE_OUTCOME: ${{ steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success' && 'success' || 'failure' }}
+          CLAUDE_OUTCOME: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success', 'success', 'failure') }}
           CLAUDE_RESPONSE_FILE: ${{ runner.temp }}/claude-response.md
-        run: python3 "$RUNNER_TEMP/claude-publication.py" export "$RUNNER_TEMP/claude-input" "$RUNNER_TEMP/claude-candidate"
+        run: python3 "${RUNNER_TEMP}/claude-publication.py"
+          export "${RUNNER_TEMP}/claude-input"
+          "${RUNNER_TEMP}/claude-candidate"
       - name: Preserve candidate even when editing or export failed
         if: always() && steps.input.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: claude-candidate
           path: ${{ runner.temp }}/claude-candidate
@@ -163,24 +165,26 @@ jobs:
     outputs:
       status: ${{ steps.candidate.outputs.status }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.workflow_sha }}", fetch-depth: 0, persist-credentials: false }
       - name: Preserve trusted verifier before materializing candidate code
-        run: cp .github/scripts/claude-publication.py "$RUNNER_TEMP/claude-publication.py"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        run: cp .github/scripts/claude-publication.py "${RUNNER_TEMP}/claude-publication.py"
+      - uses: actions/download-artifact@v8
         with: { name: claude-input, path: "${{ runner.temp }}/claude-input" }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with: { name: claude-candidate, path: "${{ runner.temp }}/claude-candidate" }
-      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca, with: { cache: false } }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - { uses: kjanat/mise-action@v6, with: { cache: false } }
+      - uses: actions/setup-node@v7
         with: { node-version: "26", package-manager-cache: false }
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: oven-sh/setup-bun@v2
         with: { no-cache: true }
       - name: Validate and materialize the candidate
         id: candidate
-        env:
-          CLAUDE_OUTCOME: ${{ needs.edit.outputs.claude-outcome }}
-        run: python3 "$RUNNER_TEMP/claude-publication.py" verify "$RUNNER_TEMP/claude-input" "$RUNNER_TEMP/claude-candidate" "$RUNNER_TEMP/claude-verified"
+        env: { CLAUDE_OUTCOME: "${{ needs.edit.outputs.claude-outcome }}" }
+        run: python3 "${RUNNER_TEMP}/claude-publication.py"
+          verify "${RUNNER_TEMP}/claude-input"
+          "${RUNNER_TEMP}/claude-candidate"
+          "${RUNNER_TEMP}/claude-verified"
       - name: Check the candidate
         if: steps.candidate.outputs.status == 'changed'
         run: |
@@ -189,9 +193,11 @@ jobs:
           task test:coverage
           task lint:ci
       - name: Check and bundle candidate after tests
-        run: python3 "$RUNNER_TEMP/claude-publication.py" seal "$RUNNER_TEMP/claude-input" "$RUNNER_TEMP/claude-verified"
+        run: python3 "${RUNNER_TEMP}/claude-publication.py"
+          seal "${RUNNER_TEMP}/claude-input"
+          "${RUNNER_TEMP}/claude-verified"
       - name: Preserve verified result
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7
         with:
           name: claude-verified
           path: ${{ runner.temp }}/claude-verified
@@ -208,11 +214,11 @@ jobs:
     steps:
       # This checkout remains trusted throughout the privileged job. Candidate
       # objects are inspected/imported only; their code and hooks never execute.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.workflow_sha }}", fetch-depth: 0, persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with: { name: claude-input, path: "${{ runner.temp }}/claude-input" }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with: { name: claude-verified, path: "${{ runner.temp }}/claude-verified" }
       - name: Set up service-signed commits
         if: needs.verify.outputs.status == 'changed'
@@ -223,6 +229,7 @@ jobs:
           disable-signing: "${{ vars.GPG_SIGN_DISABLE }}"
       - name: Publish the verified result
         id: publish_result
-        env:
-          SIGNING_ENABLED: ${{ steps.signing.outputs.signing-enabled }}
-        run: python3 .github/scripts/claude-publication.py publish "$RUNNER_TEMP/claude-input" "$RUNNER_TEMP/claude-verified"
+        env: { SIGNING_ENABLED: "${{ steps.signing.outputs.signing-enabled }}" }
+        run: python3 .github/scripts/claude-publication.py publish
+          "${RUNNER_TEMP}/claude-input"
+          "${RUNNER_TEMP}/claude-verified"

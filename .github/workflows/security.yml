@@ -14,7 +14,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { language: [javascript-typescript, go], include: [{ language: go, build-dir: client }] } }
     steps: [
       { uses: actions/checkout@v7, with: { fetch-depth: 0 } },
-      { name: Setup dependencies (Go), if: matrix.language == 'go', uses: &mise jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca, with: { working_directory: client } },
+      { name: Setup dependencies (Go), if: matrix.language == 'go', uses: &mise kjanat/mise-action@v6, with: { working_directory: client } },
       { name: Setup tooling (JS/TS), if: matrix.language == 'javascript-typescript', uses: *mise },
       { name: Setup dependencies (JS/TS), if: matrix.language == 'javascript-typescript', uses: $/.github/actions/setup-bun },
       { uses: github/codeql-action/init@v4, with: { languages: "${{ matrix.language }}", queries: security-and-quality } },
@@ -30,7 +30,7 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5.0.1
+      - uses: actions/dependency-review-action@v5
         with: { fail-on-severity: high, deny-licenses: "GPL-2.0, GPL-3.0, LGPL-2.0, LGPL-2.1, LGPL-3.0", allow-dependencies-licenses: "pkg:npm/openpgp" }
 
   bun-audit:
@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca } # v5.6.0
+      - { uses: kjanat/mise-action@v6 }
       - uses: $/.github/actions/setup-bun
       - run: bun install --frozen-lockfile
       - run: bun audit --audit-level=critical
@@ -62,9 +62,9 @@ jobs:
     steps:
       - name: Check job statuses
         env: { CODEQL: "${{ needs.codeql.result }}", BUN: "${{ needs.bun-audit.result }}", SECRET: "${{ needs.secret-scanning.result }}", DEPENDENCY: "${{ needs.dependency-review.result }}" }
-        shell: bash
+        shell: bash +e {0}
         run: |
-          set +e; EXIT_CODE=0
+          EXIT_CODE=0
           if [[ "${CODEQL}"     = "failure" ]]; then echo "::error::CodeQL analysis failed - review security findings";   EXIT_CODE=$((EXIT_CODE + 1)); fi
           if [[ "${BUN}"        = "failure" ]]; then echo "::error::Bun audit detected critical vulnerabilities";         EXIT_CODE=$((EXIT_CODE + 1)); fi
           if [[ "${SECRET}"     = "failure" ]]; then echo "::error::Secret scanning detected exposed secrets";            EXIT_CODE=$((EXIT_CODE + 1)); fi
