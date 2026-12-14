@@ -115,6 +115,7 @@ jobs:
         shell: bash
         working-directory: dist
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        # actionlint:ignore-next-line script-interpolation -- Draft tag comes from the Beepboop promotion context.
         run: gh release upload '${{ fromJSON(steps.beepboop.outputs.context).draftRelease.tag }}' --clobber -- *
       - uses: kjanat/beepboop/actions/publish-refs@v1
         with: { token: "${{ github.token }}" }
