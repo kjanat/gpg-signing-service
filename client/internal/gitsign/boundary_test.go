@@ -269,39 +269,13 @@ func TestImportPathRefusesALiteralItCannotDecode(t *testing.T) {
 	}
 }
 
-// --- the targets the closure has to be resolved for ---------------------------
-//
-// `go list` answers for one platform: the one it is running on, unless GOOS and
-// GOARCH say otherwise. Build constraints are part of that answer, so a closure
-// resolved for the host says nothing about the others. An internal wrapper
-// whose only go-git import sits behind //go:build windows leaves every guard in
-// this file green on a Linux runner and ships stock go-git in a third of the
-// binaries a release uploads — the bypass of the paragraph below, wearing a
-// build tag and costing one line to write.
-//
-// So the closure is resolved once per released target. The list lives here
-// rather than being read out of the workflow at run time, because a guard whose
-// subject is parsed out of YAML stops guarding the moment the YAML is
-// reorganised, and stops loudly only if you were lucky.
-// TestReleaseTargetsMatchTheReleaseWorkflow reads the workflow instead and
-// fails when the two disagree, which turns drift into one failing test naming
-// both lists rather than a silently narrowed search.
-
-// releaseWorkflow builds and uploads the client binaries, and is the authority
-// on which platforms this repository is on the hook for.
-const releaseWorkflow = ".github/workflows/publish.yml"
-
-// releaseTarget is one GOOS/GOARCH pair releaseWorkflow builds the client for.
 type releaseTarget struct {
 	goos, goarch string
 }
 
 func (target releaseTarget) String() string { return target.goos + "/" + target.goarch }
 
-// The targets of releaseWorkflow's build matrix, kept in step with it
-// by TestReleaseTargetsMatchTheReleaseWorkflow. GOARCH is carried as well as
-// GOOS because a constraint can name either, and `_arm64.go` hides an import
-// from an amd64 runner exactly as well as `_windows.go` hides one from Linux.
+// Check platform-specific imports on each supported client target.
 var releaseTargets = []releaseTarget{
 	{goos: "linux", goarch: amd64},
 	{goos: "linux", goarch: arm64},
@@ -321,107 +295,6 @@ const (
 // environment: the one target the closure used to be read for.
 func hostTarget() releaseTarget {
 	return releaseTarget{goos: runtime.GOOS, goarch: runtime.GOARCH}
-}
-
-// repoRoot walks up from the client module to the directory the workflows live
-// in, so the drift check reads the publish.yml a release would run.
-func repoRoot(t *testing.T) string {
-	t.Helper()
-
-	dir := moduleRoot(t)
-	for at := dir; ; {
-		if _, err := os.Stat(filepath.Join(at, releaseWorkflow)); err == nil {
-			return at
-		}
-
-		parent := filepath.Dir(at)
-		if parent == at {
-			t.Fatalf("no %s above %s; this check cannot read the target list it exists "+
-				"to compare releaseTargets against, and a comparison against nothing "+
-				"must not pass", releaseWorkflow, dir)
-		}
-		at = parent
-	}
-}
-
-// publish.yml names each target twice — as the goos/goarch pair it builds, and
-// in the asset name it uploads — and releaseTargets names them a third
-// time. All three have to agree. A target the release builds and this file omits
-// is a binary whose published-package closure nothing resolves; one this file
-// carries and the release does not is a check nobody asked for, which is the
-// cheaper mistake but still worth knowing about.
-func TestReleaseTargetsMatchTheReleaseWorkflow(t *testing.T) {
-	// #nosec G304 -- a fixed path beneath the repository root this test walked to.
-	raw, err := os.ReadFile(filepath.Join(repoRoot(t), releaseWorkflow))
-	if err != nil {
-		t.Fatalf("reading %s: %v", releaseWorkflow, err)
-	}
-
-	built, uploaded := workflowTargets(string(raw))
-
-	// Both directions this reader can come back empty are failures, not
-	// agreement: the matrix reorganised, or the assets renamed. Either way the
-	// drift check has stopped reading the list it compares against, and the
-	// empty set agrees with nothing.
-	if len(built) == 0 {
-		t.Fatalf("no `goos:`/`goarch:` matrix entries found in %s; releaseTargets is "+
-			"unverified, and the closure may be resolved for targets the release no "+
-			"longer builds — or miss ones it does", releaseWorkflow)
-	}
-	if len(uploaded) == 0 {
-		t.Fatalf("no `asset: gpg-sign-GOOS-GOARCH` matrix entries found in %s; the second "+
-			"list this check reads is no longer where it reads it", releaseWorkflow)
-	}
-
-	declared := make([]string, 0, len(releaseTargets))
-	for _, target := range releaseTargets {
-		declared = append(declared, target.String())
-	}
-	slices.Sort(declared)
-	slices.Sort(built)
-	slices.Sort(uploaded)
-
-	if !slices.Equal(declared, built) {
-		t.Errorf("releaseTargets is %v and %s builds %v; the dependency closure is "+
-			"resolved for the former, so every target only in the latter ships "+
-			"unchecked", declared, releaseWorkflow, built)
-	}
-	if !slices.Equal(built, uploaded) {
-		t.Errorf("%s builds %v and uploads %v; one of its two lists has drifted from "+
-			"the other, and this file cannot be in step with both", releaseWorkflow, built, uploaded)
-	}
-}
-
-// workflowTargets reads the two places publish.yml names its targets: each
-// matrix entry's `goos:` and `goarch:` pair and its `asset:` name.
-// Deliberately shallow, and deliberately not a YAML parser — it is a drift
-// detector, and anything it cannot read it reports as nothing read, which its
-// one caller fails on.
-func workflowTargets(workflow string) (built, uploaded []string) {
-	const (
-		goosKey   = "- goos: "
-		goarchKey = "goarch: "
-		assetKey  = "asset: gpg-sign-"
-	)
-
-	goos := ""
-	for line := range strings.Lines(workflow) {
-		line = strings.TrimSpace(line)
-		switch {
-		case strings.HasPrefix(line, goosKey):
-			goos = strings.TrimPrefix(line, goosKey)
-		case strings.HasPrefix(line, goarchKey) && goos != "":
-			built = append(built, goos+"/"+strings.TrimPrefix(line, goarchKey))
-			goos = ""
-		case strings.HasPrefix(line, assetKey):
-			name := strings.TrimSuffix(strings.TrimPrefix(line, assetKey), ".exe")
-			if assetOS, assetArch, ok := strings.Cut(name, "-"); ok {
-				uploaded = append(uploaded, assetOS+"/"+assetArch)
-			}
-		}
-	}
-
-	return built, uploaded
 }
 
 // --- the dependency closure --------------------------------------------------

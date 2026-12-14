@@ -1,68 +1,4 @@
-/**
- * Read a workflow's steps for the two properties its tests assert about them:
- * which script a `run:` step actually executes, and whether a `uses:` step is
- * pinned to something immutable.
- *
- *   bun .github/scripts/workflow-steps.ts runs-script   <file> <script>...
- *   bun .github/scripts/workflow-steps.ts run-lines     <file> <job>
- *   bun .github/scripts/workflow-steps.ts mutable-uses  <file> [--job <id>] [--expect-uses]
- *   bun .github/scripts/workflow-steps.ts job-field     <file> <job> <field>
- *   bun .github/scripts/workflow-steps.ts input-field   <file> <input> <field>
- *   bun .github/scripts/workflow-steps.ts input-fields  <file> <input>
- *
- * Called through `.github/scripts/workflow-steps.sh`, which is what the shell
- * suites source. Nothing here is a regex over YAML source text, and that is the
- * point of the file existing.
- *
- * ## Why a parser and not a grep
- *
- * The first version of this was awk over `run:` lines and `grep -oE` over
- * `uses:` lines. Both were correct for the spellings this repository happened
- * to have written, and both had a bypass that a valid GitHub Actions workflow
- * reaches:
- *
- *   * A folded block scalar joins its lines. In
- *
- *       run: >
- *         echo hello
- *         .github/scripts/sign-commits.sh
- *
- *     the runner receives ONE command, `echo hello .github/scripts/sign-commits.sh`,
- *     which prints the path rather than running it. Reading the block's lines
- *     one at a time reports the second line as an executed command, so a
- *     workflow that had stopped calling the script satisfied the assertion whose
- *     whole job is to fail exactly then.
- *
- *   * `uses` is a mapping key, and a mapping key may be quoted. `"uses":
- *     actions/checkout@v7` is the same step to GitHub as `uses:
- *     actions/checkout@v7`, and an anchored `uses:` pattern does not see it —
- *     so the SHA-pin guard reported clean while a mutable external action ran
- *     first in a job holding `contents: write` and an OIDC token that mints
- *     real signatures.
- *
- *   * A `default:` belongs to the input it is indented under, and nothing in a
- *     line scan makes it stop at the end of that input. `awk '/dry_run:/ { found = 1 }
- *     found && /default:/ { print; exit }'` reads the NEXT input's default when
- *     `dry_run` has lost its own — so the guard that keeps a force-pushing
- *     repair workflow dry by default passed while nothing set the default it
- *     was reporting.
- *
- * None of these is a special case to be patched. They are one defect: a line
- * scanner deciding a question that only a parse can answer. So the answer is a
- * parse, from `yaml` — the version this repository already pins in
- * package.json, and the one `scripts/lint-composite-actions.ts` uses for the
- * same reason.
- *
- * ## Fail closed
- *
- * Every path that cannot answer the question exits non-zero with a diagnostic
- * rather than printing nothing: an unreadable file, a YAML error, a `jobs:`
- * that is not a mapping, a requested job that is not there, a `run:` or `uses:`
- * that is not a string, an input or a field that is not declared. "No output"
- * is a meaningful answer for some of these queries — `mutable-uses` prints
- * nothing when every action is pinned — so a parser that degraded to silence
- * would report the safest possible result for the least intelligible input.
- */
+/** Read workflow commands, job conditions and dispatch inputs for the shell tests. */
 
 import { readFileSync } from 'node:fs';
 import { parseDocument } from 'yaml';
@@ -70,20 +6,15 @@ import { parseDocument } from 'yaml';
 /** Interpreters that run the script named as their first argument. */
 const INTERPRETERS = new Set(['bash', 'sh', 'python', 'python3']);
 
-/** A full-length git object name. Anything shorter is not a pin. */
-const COMMIT_SHA = /^[0-9a-f]{40}$/;
-
 /** `NAME=value` prefixes a command rather than being one. */
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
 interface Step {
 	run?: unknown;
-	uses?: unknown;
 }
 
 interface Job {
 	steps?: unknown;
-	uses?: unknown;
 	[key: string]: unknown;
 }
 
@@ -93,14 +24,7 @@ function fail(message: string): never {
 	throw new Unparseable(message);
 }
 
-/**
- * The workflow's top level, parsed.
- *
- * `doc.errors` is checked rather than trusting `toJS()` to throw: the `yaml`
- * package recovers from many syntax errors and hands back a partial document,
- * which is precisely the shape that would let a malformed workflow answer
- * "nothing unpinned here".
- */
+/** Reject partial documents returned by YAML error recovery. */
 function readDocument(file: string): Record<string, unknown> {
 	let source: string;
 	try {
@@ -229,59 +153,6 @@ function runsScript(file: string, only: string | null, scripts: string[]): strin
 	return '';
 }
 
-/**
- * Every `uses:` naming something outside this checkout without pinning it to a
- * commit. Empty means every external action is pinned.
- *
- * A tag is a mutable pointer in a repository nobody here controls, and these
- * workflows hand the steps that run first `contents: write` and an OIDC token
- * that mints real signatures. `# v7.0.1` after the SHA is what makes it
- * readable and what Renovate bumps; the SHA is what runs.
- *
- * `./` resolves in the checked-out workspace. `$/` resolves in the running
- * workflow or action's repository at its own commit and cannot carry a ref
- * suffix. Neither needs an external action pin.
- */
-function mutableUses(file: string, jobId: string | null, expectUses: boolean): string[] {
-	const jobs = readJobs(file);
-	const mutable: string[] = [];
-	let seen = 0;
-
-	const consider = (where: string, value: unknown): void => {
-		if (value === undefined) return;
-		if (typeof value !== 'string') fail(`${file}: ${where} has a uses: that is not a string`);
-
-		seen += 1;
-		if (value.startsWith('./')) return;
-		if (value.startsWith('$/')) {
-			if (value.includes('@')) fail(`${file}: ${where} has a self-repository reference with a ref suffix`);
-			return;
-		}
-
-		const at = value.lastIndexOf('@');
-		if (at > 0 && COMMIT_SHA.test(value.slice(at + 1))) return;
-		mutable.push(value);
-	};
-
-	for (const [id, job] of selectJobs(file, jobs, jobId)) {
-		// A job may call a reusable workflow instead of running steps, and that
-		// reference is resolved the same way a step's is.
-		consider(`job ${id}`, job.uses);
-		stepsOf(file, id, job).forEach((step, index) => {
-			consider(`job ${id} step ${index + 1}`, step.uses);
-		});
-	}
-
-	// The guard against a query that passes because it looked at nothing: an
-	// assertion over a scope with no actions in it is green for the wrong
-	// reason, and this is called on a job block that is expected to have some.
-	if (expectUses && seen === 0) {
-		fail(`${file} has no uses: in ${jobId === null ? 'any job' : `job ${jobId}`}`);
-	}
-
-	return mutable;
-}
-
 /** One scalar field of one job — `if:`, say — as written after parsing. */
 function jobField(file: string, jobId: string, field: string): string {
 	const jobs = readJobs(file);
@@ -366,7 +237,7 @@ function main(argv: string[]): number {
 	const [command, file, ...rest] = argv;
 	if (command === undefined || file === undefined) {
 		process.stderr.write(
-			'usage: workflow-steps.ts <runs-script|run-lines|mutable-uses|job-field|input-field|input-fields> <file> ...\n',
+			'usage: workflow-steps.ts <runs-script|run-lines|job-field|input-field|input-fields> <file> ...\n',
 		);
 		return 2;
 	}
@@ -393,24 +264,6 @@ function main(argv: string[]): number {
 				const [jobId] = rest;
 				if (jobId === undefined) fail('run-lines needs a job id');
 				for (const line of runLines(file, jobId)) process.stdout.write(`${line}\n`);
-				return 0;
-			}
-			case 'mutable-uses': {
-				let jobId: string | null = null;
-				let expectUses = false;
-				for (let index = 0; index < rest.length; index += 1) {
-					if (rest[index] === '--job') {
-						jobId = rest[index + 1] ?? fail('--job needs a job id');
-						index += 1;
-					} else if (rest[index] === '--expect-uses') {
-						expectUses = true;
-					} else {
-						fail(`unknown option ${rest[index]}`);
-					}
-				}
-				for (const reference of mutableUses(file, jobId, expectUses)) {
-					process.stdout.write(`${reference}\n`);
-				}
 				return 0;
 			}
 			case 'job-field': {

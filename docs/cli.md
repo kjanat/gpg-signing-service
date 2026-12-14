@@ -451,35 +451,12 @@ way, so the suite proves the orchestration against this tree rather than against
 whatever release is installed. `sign-commits.sh` and
 `.github/scripts/test-sign-commits.sh` do the same for `sign-commit`.
 
-#### Landing order
+#### Routine signing
 
-The routine **Sign Commits** run is orchestrated by
-`.github/scripts/sign-commits.sh`, which turns the dispatch inputs into
-`gpg-sign sign-commit` flags and nothing else. It signs through the same CLI
-`repair-history` lives in, so there is one implementation of the signing walk
-rather than one in Go and a second in Python. The order is
-
-1. merge the `repair-history` capability;
-2. publish a `gpg-sign` release containing it and `sign-commit`;
-3. point `.github/workflows/sign-commits.yml` at `sign-commits.sh`, drop the
-   `NOT ACTIVE YET` header from the moved file, and drop the paragraph in
-   `docs/integrations.md` that says the workflow is still pending;
-4. delete the Python path once nothing invokes it (this is that step,
-   together with 3);
-5. run the production repair, with `PUSH=true`, from a checkout that has the
-   released CLI — or, until one exists, with the repair workflow's
-   `build_from_source` input, which is deliberate, named and off by default.
-
-Step 3 needs a token with the `workflows` permission, which is why the one-line
-workflow edit is applied by hand rather than in the change that removes the
-script it replaces.
-
-Until step 2 lands, the installed binary is a release that predates
-`sign-commit`. That is not something to discover in the middle of a signing
-run, so `sign-commits.sh` asks the binary for `sign-commit --help` first and
-refuses by name if it has never heard of it — the same probe
-`repair-history.sh` makes. `GPG_SIGN_BIN` points either script at a build of
-this checkout in the meantime.
+The Sign Commits workflow runs `.github/scripts/sign-commits.sh` to translate
+dispatch inputs into `gpg-sign sign-commit` flags. The script checks that the
+CLI supports the subcommand before signing. Set `GPG_SIGN_BIN` to test a local
+build.
 
 #### Stopping it happening again
 
@@ -522,52 +499,12 @@ did: an App token cannot write under `.github/workflows/`. While that patch
 exists `task test:commit-provenance` refuses one that has stopped applying;
 now that it is gone, the suite asserts that `ci.yml` still calls the guard.
 
-All three files pin their external actions to full commit SHAs with the
-version as a trailing comment, and each of the three suites asserts it. These
-are the jobs that hold `contents: write`, mint OIDC tokens for real signatures,
-and check the provenance of what lands on the default branch; an action
-resolved through a tag is a step someone else can repoint into that position.
-The rest of `.github/workflows/` still uses tags and is not this change's to
-re-pin. Renovate's `github-actions` manager bumps a SHA-and-comment pin the
-same way it bumps a tag.
+#### Workflow checks
 
-#### How those assertions read a workflow
-
-Every question the signing, repair and provenance suites decide their verdict
-on — does this workflow still **run** the script the suite is about to exercise,
-is every external action pinned, what does a job's `if:` say, and what does one
-dispatch input default to — is answered by
-`.github/scripts/workflow-steps.ts`, a real YAML parse using the `yaml` package
-this repository already depends on. `.github/scripts/workflow-steps.sh` is the
-shell entry point the suites source, and `task test:workflow-steps` is the
-parser's own adversarial suite.
-
-It is a parse rather than a `grep` because valid workflow spellings defeat a
-line scanner, in the direction that matters:
-
-- a folded `run: >` block joins its lines into **one** command, so a script path
-  on its own source line can be an argument to the command above it. Reading the
-  block line by line calls that "wired" — a false pass on exactly the tree the
-  assertion exists to fail on;
-- `uses` is a mapping key, and a mapping key may be quoted. `"uses":
-  actions/checkout@v7` is the same step to GitHub as the unquoted spelling, and
-  an anchored `uses:` pattern does not see it, so the pin guard reports clean
-  while a mutable action runs first in a job holding `contents: write`;
-- a `default:` belongs to the input it is indented under, and a scan forward
-  from an input's name does not stop at the end of that input. An input that has
-  lost its own default reads back a **later** input's — so the guard keeping the
-  repair workflow dry by default reports a value nothing set. `input-field`
-  reads the mapping the key is in, and fails rather than answering when the key
-  is not there, because "no default" and "defaults to the empty string" are
-  different facts about a dispatch form.
-
-Every input it cannot interpret is a non-zero exit with a diagnostic, never an
-empty answer: "no step runs the script" and "every action is pinned" are both
-legitimate empty results, so a parser that fell silent would report the safest
-possible verdict on the least intelligible file. The provenance job is read the
-same way in both of its forms — while the job is still a patch, the suite applies
-it to a scratch copy of `ci.yml` and parses the post-image, which is what CI will
-actually run.
+The signing, repair and provenance tests use `.github/scripts/workflow-steps.ts`
+to check which scripts run, the repair dispatch inputs and the provenance job
+condition. Run `task test:workflow-steps` to test the parser. It reads YAML so
+that folded commands and input defaults are interpreted in context.
 
 The job's `if:` is asserted as a conjunction rather than as two substrings that
 both appear. Two containment checks are satisfied by

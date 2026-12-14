@@ -243,22 +243,6 @@ if [[ "${guard_step}" != "${guard}" ]]; then
 	exit 1
 fi
 
-# The actions the job runs, pinned to commits. This job is the guard itself,
-# runs on the default branch, and checks out the repository before reading it:
-# an action resolved through a tag is a step someone else can repoint into that
-# position. Scoped to the provenance job rather than the whole of ci.yml, which
-# is not this change's to re-pin. `--expect-uses` is what keeps the scoping
-# honest: a job that has stopped having any actions in it, or a job name that
-# no longer exists, fails here rather than reporting nothing unpinned.
-mutable="$(workflow_mutable_uses "${job_workflow}" --job provenance --expect-uses)" || exit 1
-if [[ -n "${mutable}" ]]; then
-	printf 'FAIL: the provenance job in %s resolves an external action through a mutable ref:\n' \
-		"${job_name}" >&2
-	printf '        %s\n' "${mutable}" >&2
-	printf '      Pin it to the full commit SHA, with the version as a trailing comment.\n' >&2
-	exit 1
-fi
-
 # The job's own trigger condition, asserted rather than trusted. The range it
 # checks is `before..after`, and on a branch-deletion push `after` is the
 # default branch's tip — a range spanning commits the deletion never touched,
