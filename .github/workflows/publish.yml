@@ -31,7 +31,7 @@ jobs:
           stream: main
           operation: promote
   build-gpg-sign:
-    name: Build gpg-sign (${{ matrix.goos }}/${{ matrix.goarch }})
+    name: Build gpg-sign (${{ matrix.GOOS }}/${{ matrix.GOARCH }})
     needs: begin
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -62,7 +62,7 @@ jobs:
           CGO_ENABLED: "0"
         # actionlint:ignore-next-line script-interpolation -- Version comes from the Beepboop promotion context.
         run: go build -C client -trimpath -ldflags '-s -w -X main.version=${{ fromJSON(needs.begin.outputs.context).version }}'
-          -o '${GITHUB_WORKSPACE}/dist/${{ matrix.asset }}' ./cmd/gpg-sign
+          -o './dist/${{ matrix.asset }}' ./cmd/gpg-sign
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
@@ -114,11 +114,8 @@ jobs:
         name: Upload binaries to the draft release
         shell: bash
         working-directory: dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ fromJSON(steps.beepboop.outputs.context).draftRelease.tag }}
-        run: gh release upload "${TAG}" --clobber -- *
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: gh release upload '${{ fromJSON(steps.beepboop.outputs.context).draftRelease.tag }}' --clobber -- *
       - uses: kjanat/beepboop/actions/publish-refs@v1
         with: { token: "${{ github.token }}" }
       - uses: kjanat/beepboop/actions/publish-release@v1
