@@ -60,6 +60,7 @@ jobs:
         env:
           ${{ insert }}: ${{ matrix }}
           CGO_ENABLED: "0"
+        # actionlint:ignore-next-line script-interpolation -- Version comes from the Beepboop promotion context.
         run: go build -C client -trimpath -ldflags '-s -w -X main.version=${{ fromJSON(needs.begin.outputs.context).version }}'
           -o '${GITHUB_WORKSPACE}/dist/${{ matrix.asset }}' ./cmd/gpg-sign
       - uses: actions/upload-artifact@v7
