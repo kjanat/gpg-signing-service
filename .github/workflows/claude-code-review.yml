@@ -54,7 +54,7 @@ jobs:
         uses: kjanat/beepboop/actions/token@v1
       - name: Push as Beepboop
         if: env.HAS_CLAUDE_TOKEN == 'true'
-        env: { header: 'AUTHORIZATION: basic', TOKEN: "${{ steps.beepboop.outputs.token }}" }
+        env: { header: "AUTHORIZATION: basic", TOKEN: "${{ steps.beepboop.outputs.token }}" }
         run: git config --local http.https://github.com/.extraheader
           "${header} $(printf 'x-access-token:%s' "${TOKEN}" | base64 --wrap=0)"
       - name: Run Claude Code Review
