@@ -77,7 +77,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/coverage-istanbul": "5.1.2",
     "@vitest/snapshot": "5.1.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "jiti": "2.7.0",
     "jose": "6.3.1",
     "typescript": "6.0.3",
