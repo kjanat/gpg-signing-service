@@ -22,7 +22,7 @@ jobs:
     permissions: { contents: read }
     steps:
       - { uses: actions/checkout@v7, with: { persist-credentials: false } }
-      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca } # v5.6.0
+      - { uses: kjanat/mise-action@v6 }
       - name: Apply ${{ inputs.environment }} migrations
         env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
         run: wrangler d1 migrations apply "${DB}" --remote --env="${ENVIRONMENT}"

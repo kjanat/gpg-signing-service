@@ -13,7 +13,7 @@ on:
 jobs:
   begin:
     name: Begin promote
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
       contents: read
@@ -23,8 +23,7 @@ jobs:
       execution-id: ${{ steps.beepboop.outputs.execution-id }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: kjanat/beepboop/actions/begin@v1
         id: beepboop
         with:
@@ -36,30 +35,17 @@ jobs:
     needs: begin
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
+    permissions: { contents: read }
     strategy:
       fail-fast: true
       matrix:
         include:
-          - goos: linux
-            goarch: amd64
-            asset: gpg-sign-linux-amd64
-          - goos: linux
-            goarch: arm64
-            asset: gpg-sign-linux-arm64
-          - goos: darwin
-            goarch: amd64
-            asset: gpg-sign-darwin-amd64
-          - goos: darwin
-            goarch: arm64
-            asset: gpg-sign-darwin-arm64
-          - goos: windows
-            goarch: amd64
-            asset: gpg-sign-windows-amd64.exe
-          - goos: windows
-            goarch: arm64
-            asset: gpg-sign-windows-arm64.exe
+          - { GOOS: linux, GOARCH: amd64, asset: gpg-sign-linux-amd64 }
+          - { GOOS: linux, GOARCH: arm64, asset: gpg-sign-linux-arm64 }
+          - { GOOS: darwin, GOARCH: amd64, asset: gpg-sign-darwin-amd64 }
+          - { GOOS: darwin, GOARCH: arm64, asset: gpg-sign-darwin-arm64 }
+          - { GOOS: windows, GOARCH: amd64, asset: gpg-sign-windows-amd64.exe }
+          - { GOOS: windows, GOARCH: arm64, asset: gpg-sign-windows-arm64.exe }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,32 +55,17 @@ jobs:
         with:
           go-version-file: client/go.mod
           cache-dependency-path: client/go.sum
-      - id: asset
-        name: Name the release asset
-        shell: bash
-        env:
-          VERSION: ${{ fromJSON(needs.begin.outputs.context).version }}
-          TEMPLATE: ${{ matrix.asset }}
-        run: |
-          mkdir -p dist
-          echo "name=${TEMPLATE//\{version\}/${VERSION}}" >> "${GITHUB_OUTPUT}"
       - name: Build gpg-sign
         shell: bash
         env:
+          ${{ insert }}: ${{ matrix }}
           CGO_ENABLED: "0"
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          MODULE: client
-          PACKAGE: ./cmd/gpg-sign
-          VERSION: ${{ fromJSON(needs.begin.outputs.context).version }}
-          ASSET: ${{ steps.asset.outputs.name }}
-        run: |
-          go build -C "${MODULE}" -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
-            -o "${GITHUB_WORKSPACE}/dist/${ASSET}" "${PACKAGE}"
+        run: go build -C client -trimpath -ldflags '-s -w -X main.version=${{ fromJSON(needs.begin.outputs.context).version }}'
+          -o '${GITHUB_WORKSPACE}/dist/${{ matrix.asset }}' ./cmd/gpg-sign
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.asset.outputs.name }}
-          path: dist/${{ steps.asset.outputs.name }}
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
           if-no-files-found: error
   publish:
     permissions:
@@ -108,8 +79,7 @@ jobs:
       - build-gpg-sign
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: kjanat/beepboop/actions/begin@v1
         id: beepboop
         with:
@@ -121,15 +91,12 @@ jobs:
           ref: ${{ fromJSON(steps.beepboop.outputs.context).sourceSha }}
           persist-credentials: false
       - uses: actions/download-artifact@v8
-        with:
-          path: dist
-          merge-multiple: true
+        with: { path: dist, merge-multiple: true }
       - name: Write checksums
         shell: bash
         working-directory: dist
-        run: |
-          sha256sum -- * > checksums.txt
-      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        run: sha256sum -- * >checksums.txt
+      - uses: anchore/sbom-action@v0.24.4
         with:
           path: dist
           format: spdx-json
@@ -137,8 +104,7 @@ jobs:
           upload-artifact: false
           upload-release-assets: false
       - uses: actions/attest@v4
-        with:
-          subject-checksums: dist/checksums.txt
+        with: { subject-checksums: dist/checksums.txt }
       - uses: actions/attest@v4
         with:
           subject-checksums: dist/checksums.txt
@@ -151,14 +117,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ fromJSON(steps.beepboop.outputs.context).draftRelease.tag }}
-        run: |
-          gh release upload "${TAG}" --clobber -- *
+        run: gh release upload "${TAG}" --clobber -- *
       - uses: kjanat/beepboop/actions/publish-refs@v1
-        with:
-          token: ${{ github.token }}
+        with: { token: "${{ github.token }}" }
       - uses: kjanat/beepboop/actions/publish-release@v1
-        with:
-          execution-id: ${{ steps.beepboop.outputs.execution-id }}
+        with: { execution-id: "${{ steps.beepboop.outputs.execution-id }}" }
       - uses: kjanat/beepboop/actions/report@v1
         if: ${{ !cancelled() && steps.beepboop.outcome == 'success' }}
         with:

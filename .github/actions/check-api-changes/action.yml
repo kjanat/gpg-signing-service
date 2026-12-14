@@ -4,13 +4,16 @@ description: Check if the API has changed after running the code generation task
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+    - uses: kjanat/mise-action@v6
       with: { working_directory: client }
     - uses: $/.github/actions/setup-bun
     - shell: bash
       run: task generate:api
     - name: Check for changes
       shell: bash
+      env:
+        EXIT_CODE: "0"
+        CAP: "200000"
       run: |
         # The guard is `git diff --exit-code` and stays that way; what changes
         # here is only whether it can say what it caught.
@@ -25,18 +28,16 @@ runs:
         #
         # GITHUB_STEP_SUMMARY is capped at 1 MiB and silently drops the whole
         # step's summary when it is exceeded, hence the cap on the patch below.
-        EXIT_CODE=0
         CHANGED="$(git diff --stat-graph-width=40 --exit-code)" || EXIT_CODE=$?
         # `|| true` because head(1) closing the pipe early hands git a SIGPIPE,
         # and pipefail would turn the truncation itself into an aborted step.
-        CAP=200000
         PATCH="$(git diff --patch --text | head -c "$((CAP + 1))")" || true
         # Read one byte past the cap so a cut is detectable, and say so. head -c
         # slices mid-hunk, and the fence below closes either way, so an unmarked
         # truncation reads as a patch that simply ended -- which is the same
         # "guard cannot say what it caught" failure this step exists to fix.
         if ((${#PATCH} > CAP)); then
-          PATCH="${PATCH:0:CAP}"$'\n'"[... truncated at ${CAP} bytes; run \`task generate:api\` locally for the full diff ...]"
+          PATCH="${PATCH:0:CAP}"$'\n'"[... truncated at ${CAP} bytes. Run \`task generate:api\` locally for the full diff ...]"
         fi
 
         if [[ "${EXIT_CODE}" -ne 0 ]]; then

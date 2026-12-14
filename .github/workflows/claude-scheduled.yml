@@ -17,7 +17,7 @@ jobs:
     permissions: { contents: write, pull-requests: write, issues: write, id-token: write, actions: read }
     steps:
       - { uses: actions/checkout@v7, with: { fetch-depth: 0 } }
-      - { uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca } # v5.6.0
+      - { uses: kjanat/mise-action@v6 } # v5.6.0
       - { uses: $/.github/actions/setup-bun, id: bun }
       - { run: runner install }
       # Dogfood: any commit this run makes is signed by the service itself
@@ -27,20 +27,19 @@ jobs:
           service-url: "${{ vars.SIGNING_SERVICE_URL }}"
           claude-settings: "${{ vars.CLAUDE_SETTINGS }}"
           disable-signing: "${{ vars.GPG_SIGN_DISABLE }}"
+      - name: Get the Beepboop token
+        id: beepboop
+        uses: kjanat/beepboop/actions/token@v1
       - uses: anthropics/claude-code-action@v1
         env:
           # gh CLI is preinstalled on ubuntu-latest; used for issue triage
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           # Consumed by .mcp.json (Cloudflare MCP accepts a plain API token as
           # Bearer auth for CI — see the "Servers for Cloudflare" docs). If the
           # secret is unset the server just fails to connect; everything else
           # still works.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # env beats the action's hardcoded bot git config — see claude.yml
-          GIT_AUTHOR_NAME: ${{ vars.GIT_AUTHOR_NAME }}
-          GIT_AUTHOR_EMAIL: ${{ vars.GIT_AUTHOR_EMAIL }}
-          GIT_COMMITTER_NAME: ${{ vars.GIT_COMMITTER_NAME }}
-          GIT_COMMITTER_EMAIL: ${{ vars.GIT_COMMITTER_EMAIL }}
+          ${{ insert }}: ${{ fromJSON(steps.beepboop.outputs.git-identity || '{}') }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           path_to_bun_executable: ${{ steps.bun.outputs.bun-path }}
