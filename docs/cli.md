@@ -548,9 +548,9 @@ gpg-sign --json admin audit \
 - Supplying bytes to `sign` grants no Git-specific validation; the service signs
   any non-empty input.
 - `sign-commit` rewrites commit SHAs. It stops at `git update-ref HEAD` and
-  never pushes; how to publish the result is your decision. It
-  needs `git` on `PATH` — signatures are verified in-process, so no `gpg`
-  installation is required — refuses a detached `HEAD`, and handles PGP only.
+  never pushes. It needs `git` on `PATH` — signatures are verified in-process,
+  so no `gpg` installation is required — refuses a detached `HEAD`, and handles
+  PGP only.
 - `sign-commit` signs `sha1` and `sha256` repositories, writing the header Git
   names after the repository's hash algorithm — `gpgsig` or `gpgsig-sha256` —
   and reading that same spelling when it verifies. A repository in

@@ -8,9 +8,7 @@
 // commit object, changes its SHA, and forces every descendant to be rewritten
 // too.
 //
-// [Run] stops at "git update-ref HEAD". It never pushes. Publishing the
-// rewritten history is left to the operator, who is the only one who can weigh
-// branch protection, concurrent writers, and the blast radius of a force push.
+// [Run] stops at "git update-ref HEAD". It never pushes.
 //
 // Object access shells out to the system git binary, which is the authority on
 // its own repository format, config, worktrees and alternates; only git is
