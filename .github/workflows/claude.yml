@@ -181,16 +181,16 @@ jobs:
           "${RUNNER_TEMP}/claude-candidate"
           "${RUNNER_TEMP}/claude-verified"
       - uses: kjanat/mise-action@v6
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation == 'pre-publication'
+        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
         with: { cache: false }
       - uses: actions/setup-node@v7
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation == 'pre-publication'
+        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
         with: { node-version: "26", package-manager-cache: false }
       - uses: oven-sh/setup-bun@v2
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation == 'pre-publication'
+        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
         with: { no-cache: true }
       - name: Check the candidate before publishing outside a new draft
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation == 'pre-publication'
+        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
         run: |
           task format:check
           task typecheck
