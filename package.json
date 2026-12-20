@@ -62,7 +62,7 @@
     "@kjanat/fmt": "latest",
     "@sentry/cloudflare": "11.27.0",
     "hono": "5.0.3",
-    "micro509": "0.21.0",
+    "micro509": "0.22.0",
     "openpgp": "6.3.3",
     "zod": "4.6.7"
   },
