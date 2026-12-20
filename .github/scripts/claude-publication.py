@@ -282,7 +282,9 @@ def verify(directory, candidate_dir, destination):
     # performs this checkout or runs the candidate's checks.
     git("checkout", "--detach", sha)
     output("status", "changed" if changed else "no-change")
-    output("validation", "pull-request-ci" if opens_draft(request) else "pre-publication")
+    output(
+        "validation", "pull-request-ci" if opens_draft(request) else "pre-publication"
+    )
 
 
 def seal(directory, destination):
@@ -509,7 +511,9 @@ def publish_result(directory, destination):
             number = pr["number"]
         check_pr(request, number, signed, draft=draft)
         if draft:
-            completion = f"Opened draft #{number} at {signed}. See the PR for CI results."
+            completion = (
+                f"Opened draft #{number} at {signed}. See the PR for CI results."
+            )
         else:
             completion = f"Published {signed} in #{number}."
     else:
