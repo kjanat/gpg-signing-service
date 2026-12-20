@@ -110,8 +110,7 @@ export function requireSigningKey(authorization: WebhookAuthorization | undefine
 
 /** The key material this delivery may sign with, or the reason it gets none. */
 export type SigningKeyLoad =
-	| { allowed: true; keyId: KeyId; key: AnyStoredKey }
-	| { allowed: false; reason: SigningKeyRefusal };
+	{ allowed: true; keyId: KeyId; key: AnyStoredKey } | { allowed: false; reason: SigningKeyRefusal };
 
 /**
  * The stored key this authorized delivery may sign with.
