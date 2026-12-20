@@ -100,6 +100,7 @@ func (r *repo) revList(ctx context.Context, base, head string) ([]string, error)
 	}
 	return strings.Fields(string(out)), nil
 }
+
 // catFileCommit returns the raw commit object.
 func (r *repo) catFileCommit(ctx context.Context, sha string) ([]byte, error) {
 	return r.git(ctx, "cat-file", "commit", sha)
