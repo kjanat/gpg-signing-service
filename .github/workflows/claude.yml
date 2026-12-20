@@ -53,7 +53,7 @@ jobs:
     permissions: { contents: read, issues: read, pull-requests: read, actions: read }
     outputs:
       prepared: ${{ case(steps.input.outcome == 'success', 'true', 'false') }}
-      claude-outcome: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success', 'success', 'failure') }}
+      claude-outcome: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success' && steps.format.outcome == 'success', 'success', 'failure') }}
     steps:
       - uses: actions/checkout@v7
         with: { ref: "${{ github.workflow_sha }}", fetch-depth: 0, persist-credentials: false }
@@ -136,12 +136,23 @@ jobs:
             Preserve this repository's signing and attribution constraints.
             No Generated with Claude Code, Created with Claude,
             Co-Authored-By: Claude, or claude.ai/code attribution.
+      - name: Format the candidate before export
+        id: format
+        if: steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success'
+        shell: bun {0}
+        run: |
+          import { $ } from "bun";
+          const changes = await $`git status --porcelain`.text();
+          if (changes.trim()) {
+            await $`task install:noscripts`;
+            await $`task format`;
+          }
       # A model error or step timeout does not discard the checkout. Leave time
       # between the model's limit and the job limit for export and upload.
       - name: Export candidate and bounded recovery evidence
         if: always() && steps.input.outcome == 'success'
         env:
-          CLAUDE_OUTCOME: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success', 'success', 'failure') }}
+          CLAUDE_OUTCOME: ${{ case(steps.claude.outcome == 'success' && steps.claude.outputs.conclusion == 'success' && steps.format.outcome == 'success', 'success', 'failure') }}
           CLAUDE_RESPONSE_FILE: ${{ runner.temp }}/claude-response.md
         run: python3 "${RUNNER_TEMP}/claude-publication.py"
           export "${RUNNER_TEMP}/claude-input"
