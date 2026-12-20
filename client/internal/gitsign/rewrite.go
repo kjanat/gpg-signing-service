@@ -220,7 +220,7 @@ func (s *session) rewrite(ctx context.Context, w *workset, commits []string, bas
 	}
 	s.result.Tip = tip
 	s.result.RefUpdated = true
-	s.printf("HEAD now points at %s. Nothing was pushed; %s", short(tip), s.publishAdvice(ctx, w, base, head))
+	s.printf("HEAD now points at %s. Nothing was pushed.", short(tip))
 	return nil
 }
 
@@ -286,22 +286,4 @@ func (s *session) verifyWritten(ctx context.Context, sha string) (bool, string) 
 		return false, err.Error()
 	}
 	return s.key.verify(raw, s.format)
-}
-
-// publishAdvice says what publishing the rewrite takes. A force push is only
-// needed when a rewritten commit is already on a remote; commits that exist
-// only locally can be pushed normally. If that cannot be determined, the
-// cautious answer is given.
-func (s *session) publishAdvice(ctx context.Context, w *workset, base, head string) string {
-	const cautious = "publishing this rewrite needs a force push."
-	local, err := s.repo.unpublished(ctx, base, head)
-	if err != nil {
-		return cautious
-	}
-	for commit := range w.stale {
-		if !local[commit] {
-			return cautious
-		}
-	}
-	return "none of the rewritten commits were published, so a regular push is enough (no force push needed)."
 }
