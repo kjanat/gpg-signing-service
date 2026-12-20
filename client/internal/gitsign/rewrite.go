@@ -220,7 +220,7 @@ func (s *session) rewrite(ctx context.Context, w *workset, commits []string, bas
 	}
 	s.result.Tip = tip
 	s.result.RefUpdated = true
-	s.printf("HEAD now points at %s. Nothing was pushed; %s", short(tip), s.publishAdvice(ctx, w, head))
+	s.printf("HEAD now points at %s. Nothing was pushed; %s", short(tip), s.publishAdvice(ctx, w, base, head))
 	return nil
 }
 
@@ -292,9 +292,9 @@ func (s *session) verifyWritten(ctx context.Context, sha string) (bool, string) 
 // needed when a rewritten commit is already on a remote; commits that exist
 // only locally can be pushed normally. If that cannot be determined, the
 // cautious answer is given.
-func (s *session) publishAdvice(ctx context.Context, w *workset, head string) string {
+func (s *session) publishAdvice(ctx context.Context, w *workset, base, head string) string {
 	const cautious = "publishing this rewrite needs a force push."
-	local, err := s.repo.unpublished(ctx, head)
+	local, err := s.repo.unpublished(ctx, base, head)
 	if err != nil {
 		return cautious
 	}
