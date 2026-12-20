@@ -314,8 +314,7 @@ export type AuthorizationRefusal =
 
 /** Authorized, with the scope; or refused, with the reason. */
 export type AuthorizationDecision =
-	| { allowed: true; authorization: WebhookAuthorization }
-	| { allowed: false; reason: AuthorizationRefusal };
+	{ allowed: true; authorization: WebhookAuthorization } | { allowed: false; reason: AuthorizationRefusal };
 
 /**
  * May this delivery be acted upon, and on what?
