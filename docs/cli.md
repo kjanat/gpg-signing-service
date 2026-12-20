@@ -189,7 +189,7 @@ ref to the rewritten tip. It prints one line per commit:
   reparent a10ce7bb -> 2c9f4a55
   signed   9b1e0f37 -> 4e6dcb82
 Signed 2 of 3 commit(s) in 8ab30c91..HEAD
-HEAD now points at 4e6dcb82. Nothing was pushed; publishing this rewrite needs a force push.
+HEAD now points at 4e6dcb82. Nothing was pushed; none of the rewritten commits were published, so a regular push is enough (no force push needed).
 ```
 
 `reparent` is a commit rewritten only to follow a rewritten parent; the middle

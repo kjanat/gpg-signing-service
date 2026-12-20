@@ -594,3 +594,32 @@ func TestRunSignsAroundANonUTF8CommitItNeverSends(t *testing.T) {
 	}
 	assertVerifies(t, dir, f, result.Tip)
 }
+
+// Commits that exist only locally need a regular push; only a rewrite of a
+// commit a remote already has needs a force push.
+func TestRunPublishAdviceFollowsRemoteState(t *testing.T) {
+	dir, svc := serviceFixture(t)
+	base := head(t, dir)
+	published := commit(t, dir, "published", serviceEmail)
+	git(t, dir, nil, "update-ref", "refs/remotes/origin/feature", published)
+	commit(t, dir, "local", serviceEmail)
+
+	_, out, err := runEngine(t, dir, svc.api, Options{Base: base})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(out, "needs a force push") {
+		t.Errorf("expected force-push advice for a published commit, got:\n%s", out)
+	}
+
+	dir, svc = serviceFixture(t)
+	base = head(t, dir)
+	commit(t, dir, "local", serviceEmail)
+	_, out, err = runEngine(t, dir, svc.api, Options{Base: base})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if strings.Contains(out, "needs a force push") || !strings.Contains(out, "no force push needed") {
+		t.Errorf("expected regular-push advice for unpublished commits, got:\n%s", out)
+	}
+}

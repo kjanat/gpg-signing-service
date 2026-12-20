@@ -101,6 +101,20 @@ func (r *repo) revList(ctx context.Context, base, head string) ([]string, error)
 	return strings.Fields(string(out)), nil
 }
 
+// unpublished returns the subset of commits that no remote-tracking ref
+// reaches, i.e. commits that exist only in this repository.
+func (r *repo) unpublished(ctx context.Context, head string) (map[string]bool, error) {
+	out, err := r.git(ctx, "rev-list", head, "--not", "--remotes")
+	if err != nil {
+		return nil, err
+	}
+	local := make(map[string]bool)
+	for sha := range strings.FieldsSeq(string(out)) {
+		local[sha] = true
+	}
+	return local, nil
+}
+
 // catFileCommit returns the raw commit object.
 func (r *repo) catFileCommit(ctx context.Context, sha string) ([]byte, error) {
 	return r.git(ctx, "cat-file", "commit", sha)
