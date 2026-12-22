@@ -337,6 +337,22 @@ assert checkout["with"].get("ref") == "${{ github.event.pull_request.head.sha }}
 post_env = steps[index["Post the review"]]["env"]
 assert post_env.get("HEAD_SHA") == "${{ github.event.pull_request.head.sha }}", "the review is not posted against the commit Claude reviewed"
 assert post_env.get("BASE_SHA") == "${{ github.event.pull_request.base.sha }}", "the review's diff is not the reviewed commit's"
+
+scheduled = yaml.safe_load(
+    pathlib.Path(sys.argv[1]).with_name("claude-scheduled.yml").read_text()
+)["jobs"]["audit"]["steps"]
+audit = next(s for s in scheduled if s.get("uses", "").startswith("anthropics/claude-code-action@"))
+assert audit["with"].get("github_token") == token, "the audit must push as Beepboop"
+assert next(s for s in scheduled if s.get("uses", "").startswith("actions/checkout"))["with"].get("persist-credentials") is False
+
+# The App can author a service-signed commit but cannot register its GPG key.
+for agent in (steps[index["claude-review"]], audit):
+    env = agent["env"]
+    assert "${{ insert }}" not in env, "the full App identity also sets the committer"
+    assert env.get("GIT_AUTHOR_NAME") == "${{ steps.beepboop.outputs.bot-login }}"
+    assert env.get("GIT_AUTHOR_EMAIL") == "${{ steps.beepboop.outputs.bot-email }}"
+    assert env.get("GIT_COMMITTER_NAME") == "${{ steps.signing.outputs.signing-enabled == 'true' && 'Kaj Kowalski' || steps.beepboop.outputs.bot-login }}"
+    assert env.get("GIT_COMMITTER_EMAIL") == "${{ steps.signing.outputs.signing-enabled == 'true' && 'info@kajkowalski.nl' || steps.beepboop.outputs.bot-email }}"
 APP
 printf '  beepboop token: issued, used to push, post and run gh\n'
 

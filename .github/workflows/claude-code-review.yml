@@ -65,7 +65,11 @@ jobs:
           NODE_VERSION: 26.x
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ${{ insert }}: ${{ fromJSON(steps.beepboop.outputs.git-identity || '{}') }}
+          # GitHub matches the service key to the committer. Keep the App as author.
+          GIT_AUTHOR_NAME: ${{ steps.beepboop.outputs.bot-login }}
+          GIT_AUTHOR_EMAIL: ${{ steps.beepboop.outputs.bot-email }}
+          GIT_COMMITTER_NAME: ${{ steps.signing.outputs.signing-enabled == 'true' && 'Kaj Kowalski' || steps.beepboop.outputs.bot-login }}
+          GIT_COMMITTER_EMAIL: ${{ steps.signing.outputs.signing-enabled == 'true' && 'info@kajkowalski.nl' || steps.beepboop.outputs.bot-email }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           path_to_bun_executable: ${{ steps.bun.outputs.bun-path }}
