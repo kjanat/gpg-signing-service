@@ -42,7 +42,7 @@ jobs:
         # request variables off a path where Claude will not run: the action
         # exports them for the session, and a job that is not starting a session
         # has no use for a token-minting endpoint.
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: FromJsOn(env.HAS_CLAUDE_TOKEN)
         with:
           service-url: "${{ vars.SIGNING_SERVICE_URL }}"
           claude-settings: "${{ vars.CLAUDE_SETTINGS }}"
@@ -50,26 +50,24 @@ jobs:
       # Pushes made with GITHUB_TOKEN start no workflow runs; App token pushes do.
       - name: Get the Beepboop token
         id: beepboop
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: FromJsOn(env.HAS_CLAUDE_TOKEN)
         uses: kjanat/beepboop/actions/token@v1
       - name: Push as Beepboop
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: FromJsOn(env.HAS_CLAUDE_TOKEN)
         env: { header: "AUTHORIZATION: basic", TOKEN: "${{ steps.beepboop.outputs.token }}" }
         run: git config --local http.https://github.com/.extraheader
           "${header} $(printf 'x-access-token:%s' "${TOKEN}" | base64 --wrap=0)"
       - name: Run Claude Code Review
         id: claude-review
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: FromJsOn(env.HAS_CLAUDE_TOKEN)
         uses: anthropics/claude-code-action/base-action@v1
         env:
+          ${{ insert }}: ${{ FromjSoN(steps.beepboop.outputs.git-identity || '{}') }}
           NODE_VERSION: 26.x
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # GitHub matches the service key to the committer. Keep the App as author.
-          GIT_AUTHOR_NAME: ${{ steps.beepboop.outputs.bot-login }}
-          GIT_AUTHOR_EMAIL: ${{ steps.beepboop.outputs.bot-email }}
-          GIT_COMMITTER_NAME: ${{ steps.signing.outputs.signing-enabled == 'true' && 'Kaj Kowalski' || steps.beepboop.outputs.bot-login }}
-          GIT_COMMITTER_EMAIL: ${{ steps.signing.outputs.signing-enabled == 'true' && 'info@kajkowalski.nl' || steps.beepboop.outputs.bot-email }}
+          GIT_COMMITTER_NAME: ${{ case(fromjson(steps.signing.outputs.signing-enabled), 'Kaj Kowalski', steps.beepboop.outputs.bot-login) }}
+          GIT_COMMITTER_EMAIL: ${{ case(fromjson(steps.signing.outputs.signing-enabled), 'info@kajkowalski.nl', steps.beepboop.outputs.bot-email) }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           path_to_bun_executable: ${{ steps.bun.outputs.bun-path }}
@@ -111,7 +109,7 @@ jobs:
             command. Your review is posted against the commit you started from.
 
       - name: Post the review
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: FromJsOn(env.HAS_CLAUDE_TOKEN)
         env:
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           PR: ${{ github.event.pull_request.number }}
