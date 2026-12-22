@@ -97,8 +97,9 @@ if [[ -n "${token}" ]]; then
 fi
 
 # Written as the empty value rather than "false" so it matches what the inline
-# `${CLAUDE_TOKEN:+true}` in the workflow used to write, and so the `if:`
-# conditions stay a single equality against 'true'.
+# `${CLAUDE_TOKEN:+true}` in the workflow used to write. The workflow's `if:`
+# conditions read it as `fromJSON(env.HAS_CLAUDE_TOKEN || 'false')`, so an
+# empty value must keep that fallback.
 printf 'HAS_CLAUDE_TOKEN=\n' >>"${github_env}"
 
 # A fork PR is the expected case: secrets are withheld from it by GitHub, which

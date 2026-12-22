@@ -7,14 +7,7 @@ jobs:
     permissions: { contents: write, pull-requests: write, issues: write, id-token: write }
     steps:
       - { uses: actions/checkout@v7, with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}", persist-credentials: false } }
-      # Decides once, for the whole job, whether this run is going to run Claude
-      # at all — the signing setup and the review step below both read
-      # HAS_CLAUDE_TOKEN, so the two can never disagree. It is a script rather
-      # than an inline `run:` because a fork pull request is the case that has to
-      # keep working and no workflow can be tested outside a workflow; see
-      # .github/scripts/test-claude-review-gate.sh. Skipping is exit 0 on
-      # purpose: this step is what decides a run is a deliberate no-op.
-      #
+      # Skipped reviews exit successfully and skip signing and token setup too.
       # SECURITY: this workflow intentionally uses `pull_request`, not
       # `pull_request_target`. The gate is read from the checked-out PR ref. If
       # the trigger ever changes to `pull_request_target`, executing that script
@@ -42,7 +35,7 @@ jobs:
         # request variables off a path where Claude will not run: the action
         # exports them for the session, and a job that is not starting a session
         # has no use for a token-minting endpoint.
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: fromJSON(env.HAS_CLAUDE_TOKEN || 'false')
         with:
           service-url: "${{ vars.SIGNING_SERVICE_URL }}"
           claude-settings: "${{ vars.CLAUDE_SETTINGS }}"
@@ -50,22 +43,27 @@ jobs:
       # Pushes made with GITHUB_TOKEN start no workflow runs; App token pushes do.
       - name: Get the Beepboop token
         id: beepboop
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: fromJSON(env.HAS_CLAUDE_TOKEN || 'false')
         uses: kjanat/beepboop/actions/token@v1
       - name: Push as Beepboop
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: fromJSON(env.HAS_CLAUDE_TOKEN || 'false')
         env: { header: "AUTHORIZATION: basic", TOKEN: "${{ steps.beepboop.outputs.token }}" }
         run: git config --local http.https://github.com/.extraheader
           "${header} $(printf 'x-access-token:%s' "${TOKEN}" | base64 --wrap=0)"
       - name: Run Claude Code Review
         id: claude-review
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: fromJSON(env.HAS_CLAUDE_TOKEN || 'false')
         uses: anthropics/claude-code-action/base-action@v1
         env:
           NODE_VERSION: 26.x
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ${{ insert }}: ${{ fromJSON(steps.beepboop.outputs.git-identity || '{}') }}
+          # Verified means the service signed this bot-authored commit.
+          # The key owner appears as committer even without personal review.
+          GIT_AUTHOR_NAME: ${{ steps.beepboop.outputs.bot-login }}
+          GIT_AUTHOR_EMAIL: ${{ steps.beepboop.outputs.bot-email }}
+          GIT_COMMITTER_NAME: ${{ case(steps.signing.outputs.signing-enabled == 'true', steps.signing.outputs.committer-name, steps.beepboop.outputs.bot-login) }}
+          GIT_COMMITTER_EMAIL: ${{ case(steps.signing.outputs.signing-enabled == 'true', steps.signing.outputs.committer-email, steps.beepboop.outputs.bot-email) }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           path_to_bun_executable: ${{ steps.bun.outputs.bun-path }}
@@ -107,7 +105,7 @@ jobs:
             command. Your review is posted against the commit you started from.
 
       - name: Post the review
-        if: env.HAS_CLAUDE_TOKEN == 'true'
+        if: fromJSON(env.HAS_CLAUDE_TOKEN || 'false')
         env:
           GH_TOKEN: ${{ steps.beepboop.outputs.token }}
           PR: ${{ github.event.pull_request.number }}
