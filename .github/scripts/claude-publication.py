@@ -18,12 +18,6 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 REF = "refs/claude/candidate"
-IDENTITY = {
-    "GIT_AUTHOR_NAME": "Kaj Kowalski",
-    "GIT_AUTHOR_EMAIL": "info@kajkowalski.nl",
-    "GIT_COMMITTER_NAME": "Kaj Kowalski",
-    "GIT_COMMITTER_EMAIL": "info@kajkowalski.nl",
-}
 
 
 class PublicationError(Exception):
@@ -188,16 +182,18 @@ def export(directory, destination):
     (destination / "checkout.patch").write_bytes(
         run("git", "diff", "--binary", "--no-ext-diff", request["start"], tree)
     )
-    env = dict(os.environ, **IDENTITY)
     candidate = git(
         "-c",
         "commit.gpgsign=false",
+        "-c",
+        "user.name=Candidate",
+        "-c",
+        "user.email=candidate@example.invalid",
         "commit-tree",
         tree,
         "-p",
         request["start"],
         data=b"Temporary candidate; never published\n",
-        env=env,
     )
     make_bundle(destination / "candidate.bundle", candidate, request["start"])
     require(
@@ -450,7 +446,6 @@ def publish_result(directory, destination):
         "-p",
         request["start"],
         data=(title + "\n").encode(),
-        env=dict(os.environ, **IDENTITY),
     )
     if enabled == "true":
         git("verify-commit", signed)

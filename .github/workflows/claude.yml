@@ -229,7 +229,12 @@ jobs:
           disable-signing: "${{ vars.GPG_SIGN_DISABLE }}"
       - name: Publish the verified result
         id: publish_result
-        env: { SIGNING_ENABLED: "${{ steps.signing.outputs.signing-enabled }}" }
+        env:
+          SIGNING_ENABLED: ${{ steps.signing.outputs.signing-enabled }}
+          GIT_AUTHOR_NAME: ${{ steps.signing.outputs.committer-name }}
+          GIT_AUTHOR_EMAIL: ${{ steps.signing.outputs.committer-email }}
+          GIT_COMMITTER_NAME: ${{ steps.signing.outputs.committer-name }}
+          GIT_COMMITTER_EMAIL: ${{ steps.signing.outputs.committer-email }}
         run: python3 .github/scripts/claude-publication.py publish
           "${RUNNER_TEMP}/claude-input"
           "${RUNNER_TEMP}/claude-verified"
