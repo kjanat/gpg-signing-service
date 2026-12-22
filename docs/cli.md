@@ -189,7 +189,7 @@ ref to the rewritten tip. It prints one line per commit:
   reparent a10ce7bb -> 2c9f4a55
   signed   9b1e0f37 -> 4e6dcb82
 Signed 2 of 3 commit(s) in 8ab30c91..HEAD
-HEAD now points at 4e6dcb82. Nothing was pushed; publishing this rewrite needs a force push.
+HEAD now points at 4e6dcb82. Nothing was pushed.
 ```
 
 `reparent` is a commit rewritten only to follow a rewritten parent; the middle
@@ -548,9 +548,9 @@ gpg-sign --json admin audit \
 - Supplying bytes to `sign` grants no Git-specific validation; the service signs
   any non-empty input.
 - `sign-commit` rewrites commit SHAs. It stops at `git update-ref HEAD` and
-  never pushes; publishing the result is a force push you perform yourself. It
-  needs `git` on `PATH` — signatures are verified in-process, so no `gpg`
-  installation is required — refuses a detached `HEAD`, and handles PGP only.
+  never pushes. It needs `git` on `PATH` — signatures are verified in-process,
+  so no `gpg` installation is required — refuses a detached `HEAD`, and handles
+  PGP only.
 - `sign-commit` signs `sha1` and `sha256` repositories, writing the header Git
   names after the repository's hash algorithm — `gpgsig` or `gpgsig-sha256` —
   and reading that same spelling when it verifies. A repository in
