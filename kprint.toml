@@ -1,4 +1,5 @@
 #:schema https://raw.githubusercontent.com/kjanat/kjanat/refs/heads/master/schemas/dprint.schema.json
+#:tombi toml-version = "v1.1.0"
 
 extends = "https://raw.githubusercontent.com/kjanat/kjanat/refs/heads/master/configs/dprint.biome.json"
 
@@ -7,7 +8,14 @@ useTabs     = false
 indentWidth = 2
 newLineKind = "lf"
 incremental = true
-excludes    = ["**/*-lock.json", "**/.keys", "**/.venv", "**/node_modules", "**/openapi.json", "**/worker-configuration.d.ts"]
+excludes    = [
+  "**/*-lock.json",
+  "**/.keys",
+  "**/.venv",
+  "**/node_modules",
+  "**/openapi.json",
+  "**/worker-configuration.d.ts",
+]
 
 [shfmt]
 useTabs          = true
@@ -45,6 +53,3 @@ ignoreCommentDirective     = "prettier-ignore"
 indentBlockSequenceInMap   = true
 "flowMap.preferSingleLine" = true
 printWidth                 = 300
-
-[exec]
-playWithFire = true

@@ -1,6 +1,6 @@
 {
   "format_on_save": "on",
-  "formatter": [{ "external": { "command": "bun", "arguments": ["run", "format", "--", "--stdin", "{buffer_path}"] } }],
+  "formatter": [{ "external": { "command": "kprint", "arguments": ["fmt", "--stdin", "{buffer_path}"] } }],
   "prettier": { "allowed": false },
   "languages": {
     "TypeScript": {
@@ -21,6 +21,12 @@
         "directoryFilters": ["+client"],
         "expandWorkspaceToModule": true
       }
+    },
+    "dprint": {
+      "binary": { "path": "kprint", "arguments": ["lsp"] }
+    },
+    "typescript": {
+      "binary": { "path": "tsrs", "arguments": ["--lsp", "--stdio"] }
     }
   }
 }
