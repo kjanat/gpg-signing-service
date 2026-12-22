@@ -180,8 +180,8 @@ gpg-sign sign-commit --base origin/master --key-id AFD5E3EC68371856
 ```
 
 This is still a privileged workflow. The command stops at `git update-ref HEAD`
-and never pushes, because every rewritten commit has a new SHA and publishing
-them means a force push. That decision stays with you:
+and never pushes. If the rewritten commits were already on the remote, replacing
+them takes a force push, and that decision stays with you:
 
 ```bash
 git push --force-with-lease origin HEAD
