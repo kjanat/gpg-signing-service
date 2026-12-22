@@ -251,16 +251,6 @@ def response_file(directory):
     return response
 
 
-def opens_draft(request):
-    """New issue branches against master get the normal pull-request CI."""
-    return (
-        request["kind"] == "issue"
-        and request["new"]
-        and request["mode"] == "pull-request"
-        and request["base"] == "master"
-    )
-
-
 def verify(directory, candidate_dir, destination):
     request = policy(directory)
     # Liveness signal only: the model can write step outputs. Candidate tests
@@ -282,9 +272,6 @@ def verify(directory, candidate_dir, destination):
     # performs this checkout or runs the candidate's checks.
     git("checkout", "--detach", sha)
     output("status", "changed" if changed else "no-change")
-    output(
-        "validation", "pull-request-ci" if opens_draft(request) else "pre-publication"
-    )
 
 
 def seal(directory, destination):
@@ -370,11 +357,10 @@ def check_publication(request, sha):
     )
 
 
-def check_pr(request, number, sha, *, draft=False):
+def check_pr(request, number, sha):
     pr = api(f"repos/{request['repository']}/pulls/{number}")
     require(
         pr.get("state") == "open"
-        and (not draft or pr.get("draft") is True)
         and pr.get("head", {}).get("sha") == sha
         and pr.get("head", {}).get("ref") == request["branch"]
         and pr.get("head", {}).get("repo", {}).get("full_name") == request["repository"]
@@ -483,7 +469,6 @@ def publish_result(directory, destination):
     )
     check_publication(request, signed)
     if request["mode"] == "pull-request":
-        draft = opens_draft(request)
         query = urlencode({
             "head": repo.split("/")[0] + ":" + request["branch"],
             "base": request["base"],
@@ -506,16 +491,10 @@ def publish_result(directory, destination):
                 "base=" + request["base"],
                 "-F",
                 "body=@" + str(response.resolve()),
-                *(["-F", "draft=true"] if draft else []),
             )
             number = pr["number"]
-        check_pr(request, number, signed, draft=draft)
-        if draft:
-            completion = (
-                f"Opened draft #{number} at {signed}. See the PR for CI results."
-            )
-        else:
-            completion = f"Published {signed} in #{number}."
+        check_pr(request, number, signed)
+        completion = f"Published {signed} in #{number}."
     else:
         completion = (
             f"Published {signed} to {request['branch']}. No PR: {request['reason']}"

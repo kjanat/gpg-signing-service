@@ -173,6 +173,11 @@ jobs:
         with: { name: claude-input, path: "${{ runner.temp }}/claude-input" }
       - uses: actions/download-artifact@v8
         with: { name: claude-candidate, path: "${{ runner.temp }}/claude-candidate" }
+      - { uses: kjanat/mise-action@v6, with: { cache: false } }
+      - uses: actions/setup-node@v7
+        with: { node-version: "26", package-manager-cache: false }
+      - uses: oven-sh/setup-bun@v2
+        with: { no-cache: true }
       - name: Validate and materialize the candidate
         id: candidate
         env: { CLAUDE_OUTCOME: "${{ needs.edit.outputs.claude-outcome }}" }
@@ -180,23 +185,14 @@ jobs:
           verify "${RUNNER_TEMP}/claude-input"
           "${RUNNER_TEMP}/claude-candidate"
           "${RUNNER_TEMP}/claude-verified"
-      - uses: kjanat/mise-action@v6
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
-        with: { cache: false }
-      - uses: actions/setup-node@v7
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
-        with: { node-version: "26", package-manager-cache: false }
-      - uses: oven-sh/setup-bun@v2
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
-        with: { no-cache: true }
-      - name: Check the candidate before publishing outside a new draft
-        if: steps.candidate.outputs.status == 'changed' && steps.candidate.outputs.validation != 'pull-request-ci'
+      - name: Check the candidate
+        if: steps.candidate.outputs.status == 'changed'
         run: |
           task format:check
           task typecheck
           task test:coverage
           task lint:ci
-      - name: Seal the candidate for publication
+      - name: Check and bundle candidate after tests
         run: python3 "${RUNNER_TEMP}/claude-publication.py"
           seal "${RUNNER_TEMP}/claude-input"
           "${RUNNER_TEMP}/claude-verified"

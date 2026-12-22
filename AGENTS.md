@@ -122,10 +122,6 @@ including new files, and write the response to `$CLAUDE_RESPONSE_FILE`. Do not
 commit, push, create/edit PRs, post comments, rename branches, or change Git
 configuration. The workflow preserves your work, verifies it on a clean runner,
 and service-signs and publishes the accepted result in a separate trusted job.
-For a new issue branch targeting `master`, it opens a draft PR after checking
-candidate integrity. The normal PR workflow runs format, type, test and lint
-checks there. Existing PR updates and branch-only publication still validate
-before pushing.
 
 Only the `edit` job in `claude.yml` must leave `.github/workflows/` untouched.
 When that job needs a workflow change, it writes the `git diff` against
