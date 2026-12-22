@@ -62,8 +62,8 @@ jobs:
           # The key owner appears as committer even without personal review.
           GIT_AUTHOR_NAME: ${{ steps.beepboop.outputs.bot-login }}
           GIT_AUTHOR_EMAIL: ${{ steps.beepboop.outputs.bot-email }}
-          GIT_COMMITTER_NAME: ${{ case(fromJSON(steps.signing.outputs.signing-enabled), steps.signing.outputs.committer-name, steps.beepboop.outputs.bot-login) }}
-          GIT_COMMITTER_EMAIL: ${{ case(fromJSON(steps.signing.outputs.signing-enabled), steps.signing.outputs.committer-email, steps.beepboop.outputs.bot-email) }}
+          GIT_COMMITTER_NAME: ${{ case(steps.signing.outputs.signing-enabled == 'true', steps.signing.outputs.committer-name, steps.beepboop.outputs.bot-login) }}
+          GIT_COMMITTER_EMAIL: ${{ case(steps.signing.outputs.signing-enabled == 'true', steps.signing.outputs.committer-email, steps.beepboop.outputs.bot-email) }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           path_to_bun_executable: ${{ steps.bun.outputs.bun-path }}
