@@ -262,8 +262,8 @@ tasks:
     desc: Static-check the GitHub Actions workflows
     aliases: [la, actions]
     # The /beep workflow is an agent job whose `if:`
-    # is the only thing standing between a public comment and a job holding
-    # contents: write and unrestricted Bash. A typo in that expression is a
+    # is the only thing standing between a public comment and a job holding a
+    # write-scoped App token and unrestricted Bash. A typo in that expression is a
     # silently-true condition, and no test run reaches it — actionlint does.
     #
     # workflows-pending/ is included because that is where the workflows this
