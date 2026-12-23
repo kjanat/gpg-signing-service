@@ -86,8 +86,8 @@ import { GitHubApiError, RepositoryNotVisibleError } from '#utils/github-repo';
  * The commands a comment must contain, matched case-insensitively at the start
  * of the comment or after a space or newline.
  *
- * The workflow's own `if:` and `.github/scripts/claude-agent-harness.sh` apply
- * the same rule. GitHub expression `contains()` folds case for strings.
+ * The workflow's own `if:` applies the same rule. GitHub expression
+ * `contains()` folds case for strings.
  */
 export const TRIGGER_PHRASES = ['/beep', '/beepboop', '/boop'] as const;
 

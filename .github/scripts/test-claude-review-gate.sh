@@ -166,9 +166,8 @@ expect_stdout '::error title=Claude review gate::'
 
 # --- every job that publishes commits still sets up signing ------------------
 #
-# Scheduled runs still sign unconditionally. Implementation runs move signing
-# into the trusted publisher; a verified no-change answer creates no commit.
-# Neither editing nor checking candidate code may receive signing credentials.
+# Both agents commit for themselves, so signing is unconditional and has to be in
+# place before Claude starts.
 python3 - "${repo_root}" <<'TRUSTED'
 import sys, pathlib, yaml
 
@@ -179,31 +178,14 @@ for name in ("claude.yml", "claude-scheduled.yml"):
     steps = [s for j in wf["jobs"].values() for s in j["steps"]]
     signing = [s for s in steps if s.get("uses", "").endswith("setup-claude-signing")]
     assert len(signing) == 1, f"{name}: expected one signing setup step, got {len(signing)}"
-    if name == "claude-scheduled.yml":
-        assert "if" not in signing[0], (
-            f"{name}: scheduled commit signing must remain unconditional"
-        )
-    else:
-        assert signing[0].get("if") == "needs.verify.outputs.status == 'changed'", (
-            f"{name}: signing must run for every changed candidate"
-        )
-        for job_name in ("edit", "verify"):
-            job = wf["jobs"][job_name]
-            assert job.get("permissions", {}).get("id-token") != "write", (
-                f"{name}: {job_name} must not mint signing credentials"
-            )
-            assert not any(
-                step.get("uses", "").endswith("setup-claude-signing")
-                for step in job["steps"]
-            ), f"{name}: {job_name} must not configure signing"
-        publisher = wf["jobs"]["publish"]["steps"]
-        publish_index = next(
-            i for i, step in enumerate(publisher)
-            if step.get("id") == "publish_result"
-        )
-        assert signing[0] in publisher and publisher.index(signing[0]) < publish_index, (
-            f"{name}: trusted signing setup must precede publication"
-        )
+    assert "if" not in signing[0], f"{name}: commit signing must remain unconditional"
+    claude = next(s for s in steps if "claude-code-action" in s.get("uses", ""))
+    assert steps.index(signing[0]) < steps.index(claude), (
+        f"{name}: signing must be set up before Claude runs"
+    )
+    assert claude["with"].get("settings") == "${{ steps.signing.outputs.settings-file }}", (
+        f"{name}: Claude does not receive the signing settings, so its commits fail to sign"
+    )
     # And the escape hatch is still the only way to sign nothing on purpose.
     assert signing[0]["with"]["disable-signing"] == "${{ vars.GPG_SIGN_DISABLE }}", (
         f"{name}: the GPG_SIGN_DISABLE escape hatch is no longer wired up"
