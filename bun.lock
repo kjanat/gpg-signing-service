@@ -10,7 +10,7 @@
         "@kjanat/fmt": "latest",
         "@sentry/cloudflare": "11.28.0",
         "hono": "5.0.3",
-        "micro509": "0.22.0",
+        "micro509": "0.23.1",
         "openpgp": "6.3.3",
         "zod": "4.6.7",
       },
@@ -721,7 +721,7 @@
 
     "magicast": ["magicast@0.5.5", "", { "dependencies": { "@babel/parser": "^7.29.7", "@babel/types": "^7.29.7", "source-map-js": "^1.2.1" } }, "sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA=="],
 
-    "micro509": ["micro509@0.22.0", "", {}, "sha512-KphHXevjZ9Ladob6c4RSb8IEopzcQJmdPvdZImRs2sSKZ8XrYQu88Ff95jXGJ7e7JMsjYlHnJTryklWXFt0Hpg=="],
+    "micro509": ["micro509@0.23.1", "", {}, "sha512-GXd/cWNpEI7e6SymluPiBWUReJrOk92kXSEfU6OtzkmgjRK5SFPude1Io1+HloJm5SRNJAJg4CV2fMtJtRwdkA=="],
 
     "miniflare": ["miniflare@5.20261217.1", "", { "dependencies": { "@cloudflare/workers-types": "5.20261217.1", "@cspotcode/source-map-support": "0.8.1", "@types/ws": "8.5.10", "sharp": "0.35.5", "undici": "8.13.1", "workerd": "1.20261217.1", "ws": "8.23.1", "youch": "4.1.0-beta.10", "zod": "4.6.6" }, "peerDependencies": { "kerberos": "^2.0.0" }, "optionalPeers": ["kerberos"] }, "sha512-xNIKST4w1j9IE/NVn+WCTErvaoPL7MhU+SWT/yEg04roRe7DhbwrS7dktBoX7RAMH5Sl4kdO/uX1edZnnQNAQQ=="],
 
