@@ -103,8 +103,7 @@ func (e *ResignError) Error() string {
 // Run applies signatures to the commits in base..HEAD and moves the local HEAD
 // ref to the rewritten tip.
 //
-// It never pushes. The rewritten commits have new SHAs, so publishing them
-// means a force push, and that decision belongs to the operator.
+// It never pushes.
 func Run(ctx context.Context, signer Signer, opts Options) (*Result, error) {
 	if opts.ScanLimit < 0 {
 		return nil, fmt.Errorf("scan-limit must not be negative (0 means unbounded), got %d", opts.ScanLimit)

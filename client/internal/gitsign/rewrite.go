@@ -220,7 +220,7 @@ func (s *session) rewrite(ctx context.Context, w *workset, commits []string, bas
 	}
 	s.result.Tip = tip
 	s.result.RefUpdated = true
-	s.printf("HEAD now points at %s. Nothing was pushed; publishing this rewrite needs a force push.", short(tip))
+	s.printf("HEAD now points at %s. Nothing was pushed.", short(tip))
 	return nil
 }
 

@@ -18,8 +18,8 @@ var signCommitCmd = &cobra.Command{
 embedded PGP signature, then moves the local HEAD ref to the rewritten tip.
 
 This is destructive. Embedding a signature changes a commit's SHA, so every
-descendant is rewritten too, and publishing the result requires a force push.
-The command stops at the local ref update and never pushes.
+descendant is rewritten too. The command stops at the local ref update and
+never pushes.
 
 The range starts at --base when given. Otherwise, on the default branch it
 starts at the last commit this key already verifies, and on any other branch at
