@@ -49,15 +49,18 @@ this possible with no files and no setup script. Keys must be numbered
 contiguously from `0`, and `GIT_CONFIG_COUNT` must match exactly, or git ignores
 the lot.
 
-Paste into **Environment variables**, adjusting the identity:
+In **Environment variables**, replace the example name and email with the
+signing key owner's identity. For this repository, see the `committer-name`
+and `committer-email` outputs in
+[setup-claude-signing](../.github/actions/setup-claude-signing/action.yml).
 
 ```text
 GPG_SIGN_URL=https://gpg.kajkowalski.nl
 
-GIT_AUTHOR_NAME=Kaj Kowalski
-GIT_AUTHOR_EMAIL=info@kajkowalski.nl
-GIT_COMMITTER_NAME=Kaj Kowalski
-GIT_COMMITTER_EMAIL=info@kajkowalski.nl
+GIT_AUTHOR_NAME=Alex Example
+GIT_AUTHOR_EMAIL=alex@example.com
+GIT_COMMITTER_NAME=Alex Example
+GIT_COMMITTER_EMAIL=alex@example.com
 
 GIT_CONFIG_COUNT=5
 GIT_CONFIG_KEY_0=commit.gpgSign
@@ -67,9 +70,9 @@ GIT_CONFIG_VALUE_1=openpgp
 GIT_CONFIG_KEY_2=gpg.program
 GIT_CONFIG_VALUE_2=/home/claude/gpg-signing-service/.github/scripts/gpg-sign-git-program.sh
 GIT_CONFIG_KEY_3=user.name
-GIT_CONFIG_VALUE_3=Kaj Kowalski
+GIT_CONFIG_VALUE_3=Alex Example
 GIT_CONFIG_KEY_4=user.email
-GIT_CONFIG_VALUE_4=info@kajkowalski.nl
+GIT_CONFIG_VALUE_4=alex@example.com
 ```
 
 Notes on the individual pieces:

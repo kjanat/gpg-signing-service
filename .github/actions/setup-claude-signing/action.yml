@@ -32,6 +32,13 @@ inputs:
     default: ""
 
 outputs:
+  # Update these together if the service key moves to a different GitHub identity.
+  committer-name:
+    description: Name of the service key owner
+    value: Kaj Kowalski
+  committer-email:
+    description: Verified GitHub email on the service key
+    value: info@kajkowalski.nl
   settings-file:
     description: Path to Claude settings extended with the signing environment
     value: ${{ steps.configure.outputs.settings-file }}

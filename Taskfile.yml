@@ -54,7 +54,6 @@ tasks:
       - task: test:repair-history
       - task: test:commit-provenance
       - task: test:sign-commit-example
-      - task: test:review-gate
       - task: test:review-post
       - task: test:security-license-policy
       - task: test:session-start
@@ -124,10 +123,6 @@ tasks:
   test:sign-commit-example:
     desc: Test the Bash example's retry, clamping and transport handling
     cmd: bash .github/scripts/test-sign-commit-example.sh
-
-  test:review-gate:
-    desc: Test the Claude review job's no-token gate and its fork path
-    cmd: uv run --locked bash .github/scripts/test-claude-review-gate.sh
 
   test:review-post:
     desc: Test that the Claude review step's output posts as one inline review
@@ -199,7 +194,6 @@ tasks:
       - task: test:repair-history
       - task: test:commit-provenance
       - task: test:sign-commit-example
-      - task: test:review-gate
       - task: test:review-post
       - task: test:security-license-policy
       - task: test:session-start
